@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AA School Quizz</title>
+<title>AA School Check 3e</title>
 <meta name="claude:search" content="Espace de quiz de révision pour un élève de 3e : un QCM ludique par matière (maths, français, histoire-géo-EMC, physique-chimie, SVT, technologie), avec un onglet par trimestre et un onglet examen sur toute l'année, chronométré et corrigé à la fin. Chaque partie tire 10 questions au hasard dans une banque de questions, corrige chaque réponse avec une explication et une méthode, compte les points et les séries, puis propose de rejouer ses erreurs. Ressemble à un jeu de quiz coloré façon appli de révision.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -36,11 +36,18 @@ header p{margin:2px 0 0;opacity:.85}
 .tab:hover{border-color:#fff}
 .tab.on{background:#fff;color:var(--band);border-color:#fff}
 .tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hb .top{flex-direction:column;align-items:stretch}
+.hb .logo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
+.ban{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.home{color:#fff;font-weight:800;text-decoration:none;opacity:.85;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.home:hover{opacity:1;text-decoration:underline}
+.hb #sub{margin:0;font-weight:700}
+.lvl{align-self:stretch}
 </style>
-<header>
+<header class="hb">
  <div class="wrap">
   <div class="top">
-   <div class="logo"><div class="mark">AA</div><div><h1>AA School Quizz</h1><p id="sub">3e · Brevet 2027</p></div></div>
+   <div class="logo"><a class="home" href="index.html">← Accueil</a><img class="ban" src="images/banniere-3e.webp" alt="AA School Check · 3e · Préparation au Brevet" width="1600" height="260"><p id="sub"></p></div>
    <div class="lvl" id="lvl"><b>Niveau 1</b><div class="bar"><i style="width:0"></i></div></div>
   </div>
   <nav class="tabs scroll" id="tabs"></nav>

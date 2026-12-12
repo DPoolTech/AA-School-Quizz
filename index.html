@@ -1,26 +1,49 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AA School Quizz</title>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Pixelify+Sans:wght@700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<title>AA School Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fbf6ec;color:#1b1d2a;font:17px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column}
-header{background:#2433a8;color:#fff;padding:34px 20px}
-h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0;max-width:900px;margin-inline:auto}
-header p{max-width:900px;margin:6px auto 0;opacity:.85}
-main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;max-width:900px;width:100%;margin:30px auto;padding:0 20px}
-a{display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;border-radius:22px;padding:26px;text-decoration:none;color:#fff;transition:transform .15s}
-a:hover,a:focus-visible{transform:translateY(-4px)}a:focus-visible{outline:4px solid #ff5a4e;outline-offset:3px}
-a b{font-size:54px;line-height:1}a span{font-size:24px}a small{opacity:.9;margin-top:6px}
-.t3{background:#2433a8;font-family:Fredoka,sans-serif}
-.t6{background:#17120e;border:3px solid #5a4a3c;font-family:'Pixelify Sans',sans-serif;box-shadow:6px 6px 0 #0b0806}
-.t6 small,.t3 small{font-family:Nunito,sans-serif}
-footer{text-align:center;color:#5d6072;font-size:14px;padding:0 20px 24px}
-@media (prefers-reduced-motion:reduce){a{transition:none}}
+:root{--deep:#06155c;--blue:#0b2fb0;--sky:#3d7bff;--gold:#ffc531;--ink:#fff}
+html{background:#06155c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;background:radial-gradient(ellipse at 50% 0%,#1747e0 0%,var(--blue) 35%,var(--deep) 100%) fixed;overflow-x:clip}
+.hero{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover;object-position:center}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 40px}
+h1{font:700 clamp(28px,4.5vw,42px)/1.1 Fredoka,sans-serif;margin:0 0 6px;text-align:center}
+h1 span{color:var(--gold)}
+.lead{text-align:center;margin:0 0 26px;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.card:hover,.card:focus-visible{transform:translateY(-4px);border-color:var(--gold)}
+.card:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.card img{display:block;width:100%;height:auto}
+.body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.body h2{font:700 26px/1.1 Fredoka,sans-serif;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;font-weight:800;padding:3px 11px;border-radius:20px;background:rgba(255,255,255,.14)}
+.go{margin-top:auto;align-self:flex-start;background:var(--gold);color:#132064;font:700 19px Fredoka,sans-serif;padding:10px 22px;border-radius:14px;box-shadow:0 4px 0 #c79400}
+footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style></head><body>
-<header><h1>AA School Quizz</h1><p>Choisis ton espace de révision.</p></header>
+<img class="hero" src="images/banniere-accueil.webp" alt="AA School Check" width="1800" height="600">
 <main>
-<a class="t3" href="quizz-3e.html"><b>3e</b><span>Révisions du Brevet 2027</span><small>6 matières · 3 trimestres · examens et brevet blanc</small></a>
-<a class="t6" href="quizz-6e.html"><b>6e</b><span>Expédition dans la mine du savoir</span><small>5 matières · 3 trimestres · grande expédition</small></a>
+<h1>Choisis ton <span>quiz</span></h1>
+<p class="lead">Révise par trimestre, rejoue tes erreurs et teste-toi en conditions d'examen.</p>
+<div class="cards">
+<a class="card" href="quizz-6e.html">
+ <img src="images/banniere-6e.webp" alt="Quiz 6e" width="1600" height="260">
+ <div class="body"><h2>Quizz 6ème</h2>
+  <div class="chips"><span>Maths</span><span>Français</span><span>Histoire-Géo-EMC</span><span>Sciences</span><span>Anglais</span></div>
+  <span class="go">C'est parti →</span></div>
+</a>
+<a class="card" href="quizz-3e.html">
+ <img src="images/banniere-3e.webp" alt="Quiz 3e, préparation au Brevet" width="1600" height="260">
+ <div class="body"><h2>Quizz 3ème</h2>
+  <div class="chips"><span>Maths</span><span>Français</span><span>Histoire-Géo-EMC</span><span>Physique-Chimie</span><span>SVT</span><span>Techno</span></div>
+  <span class="go">C'est parti →</span></div>
+</a>
+</div>
 </main>
 <footer>La progression est enregistrée dans le navigateur de chaque appareil.</footer>
 </body></html>

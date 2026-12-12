@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AA School Quizz 6e</title>
+<title>AA School Check 6e</title>
 <meta name="claude:search" content="Espace de quiz de révision pour un élève de 6e sur le thème d'une expédition dans une mine en pixel art : chaque bonne réponse creuse un bloc et révèle une gemme, les séries allument des torches et la profondeur augmente avec les points. QCM par matière (maths, français, histoire-géo-EMC, sciences, anglais), un onglet par trimestre et une grande expédition de fin d'année chronométrée.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -45,11 +45,18 @@ header p{margin:2px 0 0;opacity:.85}
 .tab:hover{border-color:#fff}
 .tab.on{background:#fff;color:var(--band);border-color:#fff}
 .tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hb .top{flex-direction:column;align-items:stretch}
+.hb .logo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;width:100%}
+.ban{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.home{color:#fff;font-weight:800;text-decoration:none;opacity:.85;padding:6px 0;min-height:44px;display:inline-flex;align-items:center}
+.home:hover{opacity:1;text-decoration:underline}
+.hb #sub{margin:0;font-weight:700}
+.lvl{align-self:stretch}
 </style>
-<header>
+<header class="hb">
  <div class="wrap">
   <div class="top">
-   <div class="logo"><div class="mark"><svg viewBox='0 0 16 16' shape-rendering='crispEdges' width='40' height='40'><rect x='3' y='12' width='1' height='1' fill='#9a6a3a'/><rect x='4' y='11' width='1' height='1' fill='#9a6a3a'/><rect x='5' y='10' width='1' height='1' fill='#9a6a3a'/><rect x='6' y='9' width='1' height='1' fill='#9a6a3a'/><rect x='7' y='8' width='1' height='1' fill='#9a6a3a'/><rect x='8' y='7' width='1' height='1' fill='#9a6a3a'/><rect x='2' y='13' width='1' height='1' fill='#9a6a3a'/><rect x='9' y='6' width='1' height='1' fill='#9a6a3a'/><rect x='3' y='13' width='1' height='1' fill='#6b4524'/><rect x='4' y='12' width='1' height='1' fill='#6b4524'/><rect x='5' y='11' width='1' height='1' fill='#6b4524'/><rect x='6' y='10' width='1' height='1' fill='#6b4524'/><rect x='7' y='9' width='1' height='1' fill='#6b4524'/><rect x='8' y='8' width='1' height='1' fill='#6b4524'/><rect x='2' y='14' width='1' height='1' fill='#6b4524'/><rect x='6' y='3' width='1' height='1' fill='#b9c3cc'/><rect x='7' y='3' width='1' height='1' fill='#b9c3cc'/><rect x='8' y='3' width='1' height='1' fill='#b9c3cc'/><rect x='9' y='3' width='1' height='1' fill='#b9c3cc'/><rect x='10' y='4' width='1' height='1' fill='#b9c3cc'/><rect x='11' y='5' width='1' height='1' fill='#b9c3cc'/><rect x='12' y='6' width='1' height='1' fill='#b9c3cc'/><rect x='12' y='7' width='1' height='1' fill='#b9c3cc'/><rect x='12' y='8' width='1' height='1' fill='#b9c3cc'/><rect x='12' y='9' width='1' height='1' fill='#b9c3cc'/><rect x='5' y='4' width='1' height='1' fill='#b9c3cc'/><rect x='9' y='5' width='1' height='1' fill='#b9c3cc'/><rect x='10' y='6' width='1' height='1' fill='#b9c3cc'/><rect x='11' y='7' width='1' height='1' fill='#b9c3cc'/><rect x='7' y='4' width='1' height='1' fill='#7d8791'/><rect x='8' y='4' width='1' height='1' fill='#7d8791'/><rect x='9' y='4' width='1' height='1' fill='#7d8791'/><rect x='10' y='5' width='1' height='1' fill='#7d8791'/><rect x='11' y='6' width='1' height='1' fill='#7d8791'/><rect x='11' y='8' width='1' height='1' fill='#7d8791'/><rect x='11' y='9' width='1' height='1' fill='#7d8791'/><rect x='4' y='4' width='1' height='1' fill='#7d8791'/><rect x='5' y='5' width='1' height='1' fill='#7d8791'/></svg></div><div><h1>AA School Quizz</h1><p id="sub">6e</p></div></div>
+   <div class="logo"><a class="home" href="index.html">← Accueil</a><img class="ban" src="images/banniere-6e.webp" alt="AA School Check · 6e · Quiz" width="1600" height="260"><p id="sub"></p></div>
    <div class="lvl" id="lvl"><b>Niveau 1</b><div class="bar"><i style="width:0"></i></div></div>
   </div>
   <nav class="tabs" id="tabs"></nav>
