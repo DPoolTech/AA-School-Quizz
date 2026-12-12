@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AA School Quizz</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Pixelify+Sans:wght@700&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#fbf6ec;color:#1b1d2a;font:17px/1.5 Nunito,system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:#2433a8;color:#fff;padding:34px 20px}
+h1{font:700 clamp(32px,6vw,48px)/1.05 Fredoka,sans-serif;margin:0;max-width:900px;margin-inline:auto}
+header p{max-width:900px;margin:6px auto 0;opacity:.85}
+main{flex:1;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;max-width:900px;width:100%;margin:30px auto;padding:0 20px}
+a{display:flex;flex-direction:column;justify-content:flex-end;min-height:240px;border-radius:22px;padding:26px;text-decoration:none;color:#fff;transition:transform .15s}
+a:hover,a:focus-visible{transform:translateY(-4px)}a:focus-visible{outline:4px solid #ff5a4e;outline-offset:3px}
+a b{font-size:54px;line-height:1}a span{font-size:24px}a small{opacity:.9;margin-top:6px}
+.t3{background:#2433a8;font-family:Fredoka,sans-serif}
+.t6{background:#17120e;border:3px solid #5a4a3c;font-family:'Pixelify Sans',sans-serif;box-shadow:6px 6px 0 #0b0806}
+.t6 small,.t3 small{font-family:Nunito,sans-serif}
+footer{text-align:center;color:#5d6072;font-size:14px;padding:0 20px 24px}
+@media (prefers-reduced-motion:reduce){a{transition:none}}
+</style></head><body>
+<header><h1>AA School Quizz</h1><p>Choisis ton espace de révision.</p></header>
+<main>
+<a class="t3" href="quizz-3e.html"><b>3e</b><span>Révisions du Brevet 2027</span><small>6 matières · 3 trimestres · examens et brevet blanc</small></a>
+<a class="t6" href="quizz-6e.html"><b>6e</b><span>Expédition dans la mine du savoir</span><small>5 matières · 3 trimestres · grande expédition</small></a>
+</main>
+<footer>La progression est enregistrée dans le navigateur de chaque appareil.</footer>
+</body></html>
