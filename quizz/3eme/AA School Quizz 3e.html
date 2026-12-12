@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AA School Quizz</title>
+<meta name="claude:search" content="Espace de quiz de révision pour un élève de 3e : un QCM ludique par matière (maths, français, histoire-géo-EMC, physique-chimie, SVT, technologie), avec un onglet par trimestre et un onglet examen sur toute l'année, chronométré et corrigé à la fin. Chaque partie tire 10 questions au hasard dans une banque de questions, corrige chaque réponse avec une explication et une méthode, compte les points et les séries, puis propose de rejouer ses erreurs. Ressemble à un jeu de quiz coloré façon appli de révision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ec,#12141f);--card:light-dark(#ffffff,#1d2133);--ink:light-dark(#1b1d2a,#eef0f7);--mute:light-dark(#5d6072,#a3a8bd);--line:light-dark(#e8e1d2,#2c3149);--band:light-dark(#2433a8,#1a2275);--acc:#ff5a4e;--ok:#2b9a48;--ko:#e03131;--okbg:light-dark(#e6f6ea,#173322);--kobg:light-dark(#fdeaea,#3a1c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.08;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:26px 0 30px}
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.logo{display:flex;gap:14px;align-items:center}
+.mark{width:56px;height:56px;border-radius:16px;background:var(--acc);display:grid;place-items:center;font:700 26px Fredoka;transform:rotate(-6deg);flex:none}
+header h1{font-size:clamp(30px,5vw,46px)}
+header p{margin:2px 0 0;opacity:.85}
+.lvl{background:rgba(255,255,255,.12);border-radius:16px;padding:12px 16px;min-width:230px}
+.lvl b{font:600 18px Fredoka}
+.bar{height:10px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .6s}
+.tabs{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding:3px;margin-inline:-3px}
+.tab{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:14px;font-weight:800;color:#fff;text-decoration:none;border:2px solid rgba(255,255,255,.35)}
+.tab:hover{border-color:#fff}
+.tab.on{background:#fff;color:var(--band);border-color:#fff}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div class="logo"><div class="mark">AA</div><div><h1>AA School Quizz</h1><p id="sub">3e · Brevet 2027</p></div></div>
+   <div class="lvl" id="lvl"><b>Niveau 1</b><div class="bar"><i style="width:0"></i></div></div>
+  </div>
+  <nav class="tabs scroll" id="tabs"></nav>
+ </div>
+</header>
+
+<style>
+main{padding:28px 0 50px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.sub{background:var(--card);border:2px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.sub .hd{background:var(--c);color:#fff;padding:16px 18px;display:flex;gap:12px;align-items:center}
+.sub .ic{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.22);display:grid;place-items:center;font:700 22px Fredoka;flex:none}
+.sub h2{font-size:23px}
+.sub .hd small{display:block;opacity:.9;font-weight:700}
+.sub .bd{padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,transparent);color:light-dark(color-mix(in srgb,var(--c) 80%,#000),color-mix(in srgb,var(--c) 45%,#fff))}
+.rec{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-weight:700;font-size:14px;margin-top:auto}
+.stars{display:inline-flex;gap:2px}
+.stars svg{width:20px;height:20px}
+.acts{display:flex;gap:8px}
+.play{flex:1;background:var(--c);color:#fff;font:600 18px Fredoka}
+.errb{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:800;padding:0 12px}
+.errb[disabled]{opacity:.45;cursor:default}
+.note{color:var(--mute);font-size:14px;margin-top:22px}
+</style>
+<main class="wrap" id="app"></main>
+
+<style>
+.qz{max-width:760px;margin:0 auto}
+.qtop{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.back{background:transparent;color:var(--mute);font-weight:800;padding:0 6px}
+.prog{flex:1;height:14px;border-radius:9px;background:var(--line);overflow:hidden;min-width:120px}
+.prog i{display:block;height:100%;background:var(--c);transition:width .4s}
+.pill{font-weight:800;font-size:14px;padding:6px 12px;border-radius:20px;background:var(--card);border:2px solid var(--line)}
+.fire{background:var(--acc);color:#fff;border-color:var(--acc)}
+.qcard{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:22px;position:relative}
+.qmeta{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-weight:800;font-size:14px}
+.qcard h2{font:600 clamp(21px,3.4vw,27px)/1.25 Fredoka;margin:10px 0 16px}
+.fig{display:flex;justify-content:center;margin:0 0 14px}
+.fig svg{width:min(100%,320px);height:auto}
+.ch{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--bg);border:2px solid var(--line);color:var(--ink);padding:12px 14px;font-weight:700;font-size:17px;transition:transform .12s,border-color .12s}
+.opt:hover:not([disabled]){border-color:var(--c);transform:translateY(-2px)}
+.opt .k{width:32px;height:32px;border-radius:10px;background:var(--c);color:#fff;display:grid;place-items:center;font:600 16px Fredoka;flex:none}
+.opt[disabled]{cursor:default}
+.opt.good{border-color:var(--ok);background:var(--okbg)}.opt.good .k{background:var(--ok)}
+.opt.bad{border-color:var(--ko);background:var(--kobg)}.opt.bad .k{background:var(--ko)}
+.opt.dim{opacity:.5}
+.opt.sel{border-color:var(--c);box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 22%,var(--bg))}
+.next[disabled]{opacity:.5;cursor:default}
+.exintro{background:var(--card);border:2px solid var(--line);border-left:8px solid var(--acc);border-radius:20px;padding:18px 20px;margin-bottom:18px}
+.exintro h2{font-size:24px;margin-bottom:6px}
+.exintro p{margin:0}
+.fb{margin-top:16px;border-radius:18px;padding:16px 18px;animation:pop .25s}
+.fb.ok{background:var(--okbg);border:2px solid var(--ok)}.fb.ko{background:var(--kobg);border:2px solid var(--ko)}
+.fb h3{font-size:22px;margin-bottom:6px}
+.fb p{margin:6px 0 0}
+.tip{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:10px;border-left:5px solid var(--c)}
+.next{width:100%;margin-top:16px;background:var(--c);color:#fff;font:600 20px Fredoka;min-height:52px}
+.plus{position:absolute;right:22px;top:-14px;background:var(--ok);color:#fff;font:700 18px Fredoka;padding:4px 12px;border-radius:20px;animation:up .9s forwards}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+@keyframes up{to{transform:translateY(-26px);opacity:0}}
+.kb{color:var(--mute);font-size:13px;text-align:center;margin-top:10px}
+</style>
+
+<style>
+.end{max-width:820px;margin:0 auto}
+.hero{background:var(--c);color:#fff;border-radius:26px;padding:26px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
+.big{font:700 clamp(56px,12vw,92px)/1 Fredoka}
+.big small{font-size:.38em;opacity:.85}
+.hero h2{font-size:clamp(26px,4vw,36px)}
+.hero p{margin:6px 0 0;opacity:.95}
+.hero .stars svg{width:34px;height:34px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.st{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.st b{display:block;font:600 28px Fredoka}
+.st span{color:var(--mute);font-weight:700;font-size:14px}
+.box{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:20px;margin-top:16px}
+.box h3{font-size:22px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:12px;align-items:center;padding:6px 0;font-weight:700}
+.row .tr{height:12px;border-radius:8px;background:var(--line);overflow:hidden}
+.row .tr i{display:block;height:100%}
+.er{border-top:2px solid var(--line);padding:14px 0}
+.er:first-of-type{border-top:0;padding-top:0}
+.er .q{font-weight:800}
+.er .a{color:var(--ok);font-weight:800;margin-top:4px}
+.er .y{color:var(--ko);font-weight:700;text-decoration:line-through;font-size:14px}
+.er .t{color:var(--mute);font-size:15px;margin-top:4px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btns button{flex:1 1 200px;font:600 18px Fredoka;padding:0 16px}
+.b1{background:var(--c);color:#fff}.b2{background:var(--acc);color:#fff}.b3{background:var(--card);border:2px solid var(--line)!important;color:var(--ink)}
+@media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center}.hero .stars{justify-content:center}.stats{grid-template-columns:1fr 1fr 1fr}.st b{font-size:22px}.row{grid-template-columns:minmax(0,1fr) 70px 42px}}
+#conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
+<canvas id="conf"></canvas>
+
+<script>
+{
+const S={
+maths:{n:"Mathématiques",c:"#3b5bdb",ic:"π",q:[
+["Arithmétique","Lequel de ces nombres est premier ?",["97","91","87","57"],"91 = 7 × 13, 87 = 3 × 29 et 57 = 3 × 19. 97 n'est divisible que par 1 et par lui-même.","Pour savoir si n est premier, teste la division par 2, 3, 5, 7… tant que le diviseur est inférieur ou égal à √n (pour 97 : jusqu'à 9)."],
+["Arithmétique","Quelle est la décomposition de 360 en produit de facteurs premiers ?",["2³ × 3² × 5","2² × 3² × 10","2³ × 45","6² × 10"],"360 = 2 × 180 = 2 × 2 × 90 = 2 × 2 × 2 × 45 = 2³ × 3² × 5.","Divise par le plus petit nombre premier possible (2, puis 3, puis 5…) jusqu'à arriver à 1. 10, 45 ou 6 ne sont pas premiers : ce n'est pas fini !"],
+["Arithmétique","Quelle est la forme irréductible de 84/126 ?",["2/3","4/6","14/21","3/4"],"84 = 2² × 3 × 7 et 126 = 2 × 3² × 7. On simplifie par 2 × 3 × 7 = 42 : on obtient 2/3.","Décompose numérateur et dénominateur en facteurs premiers, puis barre les facteurs communs. 4/6 et 14/21 sont égales mais pas irréductibles."],
+["Arithmétique","Le nombre 1 est-il un nombre premier ?",["Non, il n'a qu'un seul diviseur","Oui, il est divisible par 1 et par lui-même","Oui, c'est le plus petit nombre premier","Ça dépend du contexte"],"Un nombre premier a exactement DEUX diviseurs distincts : 1 et lui-même. 1 n'en a qu'un seul.","Le plus petit nombre premier est 2 (et c'est le seul pair)."],
+["Arithmétique","Combien de diviseurs a le nombre 12 ?",["6","4","5","12"],"Les diviseurs de 12 sont 1, 2, 3, 4, 6 et 12 : il y en a 6.","Cherche les diviseurs par paires : 1 × 12, 2 × 6, 3 × 4. Tu n'en oublies aucun."],
+["Arithmétique","Un fleuriste a 60 roses et 84 tulipes. Il veut faire le plus grand nombre de bouquets identiques en utilisant toutes les fleurs. Combien de bouquets ?",["12","6","24","144"],"Il faut un diviseur commun à 60 et 84, le plus grand possible : PGCD(60 ; 84) = 12. Chaque bouquet aura 5 roses et 7 tulipes.","« Le plus grand nombre de… identiques en utilisant tout » : c'est un problème de plus grand diviseur commun."],
+["Arithmétique","4 572 est-il divisible par 9 ?",["Oui, car 4 + 5 + 7 + 2 = 18","Non, car il ne se termine pas par 9","Non, car il est pair","Oui, car il se termine par 2"],"Un nombre est divisible par 9 si la somme de ses chiffres est un multiple de 9. Ici 18 = 2 × 9.","Critères à connaître : par 2 (pair), par 3 (somme multiple de 3), par 5 (finit par 0 ou 5), par 9 (somme multiple de 9), par 10 (finit par 0)."],
+["Calcul littéral","Développer (x + 3)²",["x² + 6x + 9","x² + 9","x² + 3x + 9","2x + 6"],"Identité remarquable (a + b)² = a² + 2ab + b², avec a = x et b = 3 : x² + 2 × x × 3 + 9.","Piège classique : (x + 3)² n'est PAS x² + 9. N'oublie jamais le double produit 2ab."],
+["Calcul littéral","Développer (2x − 5)(2x + 5)",["4x² − 25","4x² + 25","4x² − 20x − 25","2x² − 25"],"(a − b)(a + b) = a² − b², avec a = 2x et b = 5 : (2x)² − 5² = 4x² − 25.","Attention, (2x)² = 4x² : le carré porte sur le 2 ET sur le x."],
+["Calcul littéral","Factoriser x² − 49",["(x − 7)(x + 7)","(x − 7)²","(x − 49)(x + 1)","x(x − 49)"],"x² − 49 = x² − 7² : on reconnaît a² − b² = (a − b)(a + b).","Quand tu vois « carré moins carré », pense tout de suite à (a − b)(a + b)."],
+["Calcul littéral","Factoriser 6x² + 9x",["3x(2x + 3)","6x(x + 9)","3x(2x + 9)","9x(6x + 1)"],"Le facteur commun est 3x : 6x² = 3x × 2x et 9x = 3x × 3. Donc 6x² + 9x = 3x(2x + 3).","Vérifie toujours en redéveloppant : 3x × 2x + 3x × 3 = 6x² + 9x. Ça marche !"],
+["Calcul littéral","Développer −3(x − 4)",["−3x + 12","−3x − 12","−3x − 4","3x + 12"],"−3 × x = −3x et −3 × (−4) = +12.","Règle des signes : moins par moins donne plus. Distribue le −3 sur CHAQUE terme de la parenthèse."],
+["Calcul littéral","Résoudre 3x − 7 = 2x + 5",["x = 12","x = −2","x = 2","x = 5/12"],"On regroupe les x d'un côté : 3x − 2x = 5 + 7, donc x = 12.","Vérifie en remplaçant : 3 × 12 − 7 = 29 et 2 × 12 + 5 = 29. Égalité vraie, c'est gagné."],
+["Calcul littéral","Quelles sont les solutions de (x − 2)(x + 5) = 0 ?",["x = 2 ou x = −5","x = −2 ou x = 5","x = 2 seulement","x = 10"],"Un produit est nul si l'un de ses facteurs est nul : x − 2 = 0 donne x = 2, x + 5 = 0 donne x = −5.","Équation produit nul : on écrit « Un produit est nul si et seulement si l'un au moins de ses facteurs est nul », puis on résout chaque facteur = 0."],
+["Calcul littéral","Réduire 3x² + 2x − x² + 5x",["2x² + 7x","9x²","4x² + 7x","2x² + 3x"],"On regroupe les termes de même nature : 3x² − x² = 2x² et 2x + 5x = 7x.","On n'additionne jamais des x² avec des x : ce sont des « familles » différentes."],
+["Puissances","Que vaut 10⁻³ ?",["0,001","−1 000","0,0001","−0,001"],"10⁻³ = 1/10³ = 1/1 000 = 0,001.","Un exposant négatif ne rend pas le nombre négatif : il veut dire « 1 divisé par… ». Pour 10⁻ⁿ, le 1 est au n-ième rang après la virgule."],
+["Puissances","Écriture scientifique de 45 000 000 ?",["4,5 × 10⁷","45 × 10⁶","4,5 × 10⁶","0,45 × 10⁸"],"En notation scientifique, le premier nombre est entre 1 (inclus) et 10 (exclu) : 4,5. On a décalé la virgule de 7 rangs.","45 × 10⁶ est juste en valeur mais n'est pas une écriture scientifique : 45 n'est pas entre 1 et 10."],
+["Puissances","2³ × 2⁴ = ?",["2⁷","2¹²","4⁷","4¹²"],"aⁿ × aᵐ = aⁿ⁺ᵐ, donc 2³ × 2⁴ = 2⁷ = 128.","Même base qui se multiplie : on ADDITIONNE les exposants. La base ne change pas."],
+["Puissances","Que vaut (−2)⁴ ?",["16","−16","−8","8"],"(−2)⁴ = (−2) × (−2) × (−2) × (−2) = 16 : un nombre pair de signes moins donne un résultat positif.","Attention : (−2)⁴ = 16 mais −2⁴ = −16 (sans parenthèses, la puissance ne porte que sur le 2)."],
+["Puissances","Écriture scientifique de 0,000 32 ?",["3,2 × 10⁻⁴","3,2 × 10⁴","32 × 10⁻⁵","3,2 × 10⁻³"],"On décale la virgule de 4 rangs vers la droite pour obtenir 3,2 : l'exposant est −4.","Nombre plus petit que 1 → exposant négatif. Nombre plus grand que 10 → exposant positif."],
+["Théorème de Thalès","Sur la figure, (MN) // (BC), AM = 3 cm, AB = 5 cm et AC = 10 cm. Combien mesure AN ?",["6 cm","8 cm","4 cm","7,5 cm"],"Thalès : AM/AB = AN/AC, donc 3/5 = AN/10 et AN = 3 × 10 ÷ 5 = 6 cm.","Écris toujours les 3 rapports AM/AB = AN/AC = MN/BC, puis garde les deux utiles et fais un produit en croix.","thales"],
+["Théorème de Thalès","Pour prouver avec la réciproque de Thalès que (MN) // (BC), que dois-tu comparer ?",["Les rapports AM/AB et AN/AC","Les longueurs AM et AN","Les longueurs MN et BC","Les angles du triangle"],"Si A, M, B et A, N, C sont alignés dans le même ordre et que AM/AB = AN/AC, alors (MN) // (BC).","N'utilise PAS le rapport MN/BC dans la réciproque : on ne connaît pas encore le parallélisme. Et pense à citer l'alignement dans le même ordre."],
+["Théorème de Thalès","Sur la figure, (MN) // (BC), AM = 4 cm, AB = 10 cm et BC = 15 cm. Combien mesure MN ?",["6 cm","37,5 cm","9 cm","3,75 cm"],"AM/AB = MN/BC, donc 4/10 = MN/15 et MN = 4 × 15 ÷ 10 = 6 cm.","Vérifie la cohérence : M est entre A et B, donc MN doit être plus petit que BC. 37,5 cm est impossible !","thales"],
+["Théorème de Thalès","AM = 2, AB = 6, AN = 3, AC = 9 (points alignés dans le même ordre). Les droites (MN) et (BC) sont-elles parallèles ?",["Oui, car 2/6 = 3/9","Non, car AM ≠ AN","Non, car AB ≠ AC","On ne peut pas savoir"],"2/6 = 1/3 et 3/9 = 1/3. Les rapports sont égaux et les points sont alignés dans le même ordre : la réciproque de Thalès s'applique.","Calcule chaque rapport séparément (ou fais un produit en croix : 2 × 9 = 18 et 3 × 6 = 18).","thales"],
+["Théorème de Thalès","Configuration « papillon » : (AB) // (CD), les droites (AC) et (BD) se coupent en O. OA = 4, OC = 6, OB = 5. Combien vaut OD ?",["7,5","3,33","4,8","7"],"OA/OC = OB/OD, donc 4/6 = 5/OD et OD = 5 × 6 ÷ 4 = 7,5.","Dans le papillon, chaque rapport met en face les deux points d'une même droite passant par O.","papillon"],
+["Théorème de Pythagore","Un triangle est rectangle, ses côtés de l'angle droit mesurent 6 cm et 8 cm. Combien mesure l'hypoténuse ?",["10 cm","14 cm","48 cm","100 cm"],"Hypoténuse² = 6² + 8² = 36 + 64 = 100, donc hypoténuse = √100 = 10 cm.","Ne t'arrête pas à 100 : c'est le carré de la longueur. Il faut prendre la racine carrée.","rect"],
+["Théorème de Pythagore","Un triangle a pour côtés 5 cm, 12 cm et 13 cm. Est-il rectangle ?",["Oui, car 5² + 12² = 13²","Non, aucun angle n'est droit","Oui, car 5 + 12 > 13","Impossible à savoir sans rapporteur"],"5² + 12² = 25 + 144 = 169 et 13² = 169. D'après la réciproque de Pythagore, le triangle est rectangle.","Calcule séparément le carré du plus grand côté et la somme des carrés des deux autres, puis compare."],
+["Théorème de Pythagore","Dans un triangle rectangle, l'hypoténuse mesure 13 cm et un côté 5 cm. Combien mesure le troisième côté ?",["12 cm","8 cm","√194 cm","18 cm"],"13² = 5² + x², donc x² = 169 − 25 = 144 et x = 12 cm.","Pour un côté de l'angle droit, on SOUSTRAIT : hypoténuse² − autre côté²."],
+["Statistiques","Quelle est la médiane de la série 3 ; 7 ; 8 ; 12 ; 15 ?",["8","9","7","12"],"La série est rangée et comporte 5 valeurs : la médiane est la 3e, soit 8. (9 est la moyenne.)","Médiane = valeur du milieu de la série RANGÉE. Avec un nombre pair de valeurs, on fait la moyenne des deux du milieu."],
+["Statistiques","Quelle est la moyenne de 12 ; 15 ; 9 ; 14 ?",["12,5","12","13","50"],"(12 + 15 + 9 + 14) ÷ 4 = 50 ÷ 4 = 12,5.","Moyenne = somme des valeurs ÷ nombre de valeurs. 50, c'est la somme : il manque la division."],
+["Statistiques","Quelle est l'étendue de la série 4 ; 17 ; 9 ; 11 ?",["13","17","4","10,25"],"Étendue = plus grande valeur − plus petite valeur = 17 − 4 = 13.","L'étendue mesure la dispersion de la série : plus elle est grande, plus les valeurs sont éloignées."],
+["Probabilités","On lance un dé équilibré à 6 faces. Quelle est la probabilité d'obtenir un nombre pair ?",["1/2","1/3","1/6","2/3"],"Issues favorables : 2, 4, 6, soit 3 issues sur 6. P = 3/6 = 1/2.","Probabilité = nombre d'issues favorables ÷ nombre total d'issues (si elles sont équiprobables)."],
+["Probabilités","Un sac contient 3 billes rouges, 5 bleues et 2 vertes. On tire une bille au hasard. Quelle est la probabilité qu'elle ne soit PAS bleue ?",["1/2","3/10","1/5","3/5"],"Il y a 10 billes, dont 5 non bleues (3 rouges + 2 vertes) : P = 5/10 = 1/2.","Astuce : P(pas bleue) = 1 − P(bleue) = 1 − 5/10 = 5/10."]
+]},
+fr:{n:"Français",c:"#e8590c",ic:"Aa",q:[
+["Fonctions grammaticales","Dans « Le chien de ma voisine aboie », quelle est la fonction de « de ma voisine » ?",["Complément du nom","COD","Sujet","Complément circonstanciel de lieu"],"« de ma voisine » complète le nom « chien » : c'est un complément du nom.","Pose-toi la question : ce groupe complète-t-il un NOM ou un VERBE ? Ici, on dit « le chien de qui ? »."],
+["Fonctions grammaticales","Dans « Elle semble heureuse », quelle est la fonction de « heureuse » ?",["Attribut du sujet","COD","Épithète","Complément circonstanciel de manière"],"« sembler » est un verbe d'état : « heureuse » donne une qualité au sujet « Elle » à travers le verbe.","Verbes d'état à connaître : être, paraître, sembler, devenir, demeurer, rester, avoir l'air… Ils sont suivis d'un attribut du sujet."],
+["Classes grammaticales","Quelle est la nature (classe grammaticale) de « rapidement » ?",["Adverbe","Adjectif","Nom","Verbe"],"« rapidement » est invariable et modifie le sens d'un verbe : c'est un adverbe (beaucoup finissent en -ment).","Nature = ce qu'est le mot (dans le dictionnaire). Fonction = son rôle dans la phrase. Ne confonds pas les deux !"],
+["Classes grammaticales","Dans « Il mange une pomme », quelle est la fonction de « une pomme » ?",["COD","COI","Attribut du sujet","Sujet"],"Il mange quoi ? Une pomme. Le complément est construit directement, sans préposition : c'est un COD.","COD : verbe + quoi ?/qui ? sans préposition. COI : verbe + à quoi ?/de quoi ? avec préposition."],
+["Propositions subordonnées","« Je pense qu'il viendra. » La proposition « qu'il viendra » est une subordonnée…",["conjonctive complétive","relative","circonstancielle de cause","indépendante"],"Elle est introduite par la conjonction « que » et complète le verbe « penser » (elle est COD) : c'est une complétive.","Complétive = introduite par « que » et COD du verbe. Tu peux la remplacer par « cela » : « Je pense cela »."],
+["Propositions subordonnées","« Le livre que tu m'as prêté est passionnant. » La proposition « que tu m'as prêté » est une subordonnée…",["relative","conjonctive complétive","circonstancielle de but","infinitive"],"Elle est introduite par le pronom relatif « que » et complète le nom « livre » (son antécédent).","Relative = introduite par qui, que, dont, où, lequel… et complète un NOM. Complétive = introduite par « que » et complète un VERBE."],
+["Propositions subordonnées","« Il est parti parce qu'il était fatigué. » La subordonnée exprime…",["la cause","la conséquence","le but","le temps"],"« parce que » introduit la raison du départ : c'est une circonstancielle de cause.","Cause : parce que, puisque, comme. Conséquence : si bien que, de sorte que. But : pour que, afin que."],
+["Propositions subordonnées","« Il travaille dur pour que ses parents soient fiers. » La subordonnée exprime…",["le but","la cause","la conséquence","l'opposition"],"« pour que » exprime l'objectif recherché : c'est un but. Il est suivi du subjonctif (« soient »).","But = intention, ce qu'on cherche à obtenir → subjonctif. Conséquence = résultat réel → indicatif."],
+["Figures de style","« Cet homme est un lion. » Quelle figure de style ?",["Une métaphore","Une comparaison","Une personnification","Une hyperbole"],"On rapproche l'homme et le lion SANS outil de comparaison : c'est une métaphore.","Comparaison = avec un outil (comme, tel, pareil à, semblable à…). Métaphore = sans outil."],
+["Figures de style","« Je meurs de faim ! » Quelle figure de style ?",["Une hyperbole","Une litote","Une métaphore","Une antithèse"],"On exagère volontairement (on ne meurt pas vraiment) : c'est une hyperbole.","Hyperbole = on en dit PLUS. Litote = on en dit MOINS pour suggérer plus."],
+["Figures de style","« Le vent hurlait dans la nuit. » Quelle figure de style ?",["Une personnification","Une comparaison","Une hyperbole","Une anaphore"],"On attribue au vent une action humaine (hurler) : c'est une personnification.","Personnification = un objet, un animal ou une idée agit ou ressent comme un humain."],
+["Figures de style","« Va, je ne te hais point » (Corneille, Le Cid). Quelle figure de style ?",["Une litote","Une hyperbole","Un euphémisme","Un oxymore"],"Chimène dit moins (« je ne te hais point ») pour faire comprendre beaucoup plus (« je t'aime ») : c'est une litote.","La litote passe souvent par une négation : « Ce n'est pas mauvais » = c'est très bon."],
+["Figures de style","« Cette obscure clarté qui tombe des étoiles » (Corneille). Quelle figure de style ?",["Un oxymore","Une antithèse","Une comparaison","Une litote"],"Deux mots de sens opposé sont directement associés dans le même groupe (obscure / clarté) : c'est un oxymore.","Oxymore = mots contraires collés ensemble. Antithèse = idées opposées dans une phrase, mais séparées."],
+["Valeurs des temps","« Chaque matin, il prenait le bus. » Quelle est la valeur de l'imparfait ?",["L'habitude","Une action soudaine","Une action de premier plan","Une vérité générale"],"« Chaque matin » montre une action répétée dans le passé : c'est l'imparfait d'habitude.","Imparfait : description, habitude, action qui dure (arrière-plan). Passé simple : action brève, ponctuelle (premier plan)."],
+["Valeurs des temps","« Soudain, la porte s'ouvrit. » Le passé simple exprime ici…",["une action ponctuelle de premier plan","une habitude","une description","une vérité générale"],"L'action est brève, soudaine et fait avancer le récit : passé simple de premier plan.","Les indices « soudain », « tout à coup », « un jour » appellent souvent le passé simple."],
+["Valeurs des temps","« La Terre tourne autour du Soleil. » Quelle est la valeur du présent ?",["Vérité générale","Présent d'énonciation","Présent de narration","Présent d'habitude"],"C'est un fait toujours vrai, quel que soit le moment : présent de vérité générale.","Autres valeurs : énonciation (en ce moment), narration (raconter le passé au présent pour rendre vivant), habitude."],
+["Conjugaison","Conjugue « prendre » à la 3e personne du pluriel du passé simple.",["ils prirent","ils prenèrent","ils prenirent","ils prendirent"],"prendre → je pris, il prit, ils prirent.","Au passé simple, les verbes en -re ont souvent des terminaisons en -is/-it/-irent ou -us/-ut/-urent. Apprends les verbes irréguliers par cœur."],
+["Conjugaison","« Il faut que tu … tes devoirs. » (faire)",["fasses","fais","ferais","feras"],"« Il faut que » est toujours suivi du subjonctif : que tu fasses.","Astuce : remplace par « que tu prennes » ou « que tu ailles » pour entendre le subjonctif."],
+["Accord du participe passé","« Les lettres que j'ai … » (écrire)",["écrites","écrit","écrits","écrite"],"Avec avoir, le participe s'accorde avec le COD s'il est placé AVANT. Ici le COD « que » remplace « les lettres » (féminin pluriel).","Avec avoir : cherche le COD. Placé avant → accord. Placé après ou absent → pas d'accord."],
+["Accord du participe passé","« Elles sont … tôt ce matin. » (partir)",["parties","parti","partis","partie"],"Avec l'auxiliaire être, le participe passé s'accorde avec le sujet : « Elles » est féminin pluriel.","Être → accord avec le sujet. Avoir → accord avec le COD placé avant."],
+["Accord du participe passé","« Ils ont … leurs devoirs. » (finir)",["fini","finis","finit","finies"],"Avec avoir, le COD « leurs devoirs » est placé APRÈS le verbe : pas d'accord.","Ne te laisse pas piéger par le sujet pluriel : avec avoir, on ne regarde jamais le sujet."],
+["Homophones","« Il … oublié son sac … la maison. »",["a / à","à / a","a / a","à / à"],"Le premier est le verbe avoir (on peut dire « avait oublié »), le second une préposition (on ne peut pas dire « avait la maison »).","Remplace par « avait » : si ça marche, c'est « a » sans accent."],
+["Homophones","« … qu'il dit est vrai. »",["Ce","Se","Ceux","Ses"],"« Ce » est ici un pronom démonstratif (= cela). « Se » est toujours devant un verbe pronominal (il se lave).","Se + verbe pronominal (se laver, se dire). Ce = cela, ou devant un nom (ce livre)."],
+["Homophones","« Je … ai rendu … copies. »",["leur / leurs","leurs / leurs","leur / leur","leurs / leur"],"Devant un verbe, « leur » est un pronom (= à eux), toujours invariable. Devant un nom pluriel, « leurs » est un déterminant possessif qui s'accorde.","Leur + verbe = jamais de s. Leur(s) + nom = s'accorde avec le nom."],
+["Autobiographie","Qu'appelle-t-on le « pacte autobiographique » ?",["L'engagement de l'auteur à dire la vérité sur sa vie (auteur = narrateur = personnage)","Un contrat entre l'auteur et son éditeur","Un roman inventé écrit à la première personne","Une lettre adressée à un ami"],"Notion définie par Philippe Lejeune : l'auteur promet au lecteur de raconter sincèrement sa propre vie.","Dans une autobiographie, l'auteur, le narrateur et le personnage principal sont la même personne."],
+["Autobiographie","Comment appelle-t-on le récit où l'auteur raconte sa vie en lien avec les grands événements historiques dont il a été témoin ?",["Les mémoires","Le journal intime","L'autoportrait","La fable"],"Les mémoires mêlent vie personnelle et Histoire (ex. les Mémoires de guerre du général de Gaulle).","Journal intime = écrit au jour le jour, sans recul. Autobiographie = récit rétrospectif de sa propre vie."],
+["Autobiographie","Quel auteur a écrit Les Confessions, considérées comme l'une des premières autobiographies modernes ?",["Jean-Jacques Rousseau","Victor Hugo","Molière","Voltaire"],"Rousseau écrit Les Confessions au XVIIIe siècle et y promet de se montrer « tel qu'il est », défauts compris.","Retiens 2 ou 3 autobiographies (Rousseau, Sarraute avec Enfance, Pagnol avec La Gloire de mon père) pour enrichir une rédaction."],
+["Discours rapporté","Mets au discours indirect : Il dit : « Je suis fatigué. »",["Il dit qu'il est fatigué.","Il dit que je suis fatigué.","Il dit : il est fatigué.","Il dit qu'il était fatigué."],"On supprime les guillemets, on ajoute « que » et on adapte les pronoms (je → il). Le verbe introducteur est au présent, donc le temps ne change pas.","Si le verbe introducteur est au passé (« Il a dit »), le présent devient imparfait : « Il a dit qu'il était fatigué »."]
+]},
+hg:{n:"Histoire-Géo-EMC",c:"#b5651d",ic:"HG",q:[
+["1re Guerre mondiale","Quelles sont les dates de la Première Guerre mondiale ?",["1914-1918","1912-1916","1914-1919","1939-1945"],"La guerre débute en août 1914 et se termine par l'armistice du 11 novembre 1918.","Les traités de paix (dont Versailles) sont signés en 1919, mais les combats s'arrêtent en 1918."],
+["1re Guerre mondiale","En quelle année a lieu la bataille de Verdun ?",["1916","1914","1917","1918"],"Verdun dure de février à décembre 1916 : plus de 700 000 soldats français et allemands tués, blessés ou disparus.","Verdun est le symbole de la violence de masse et de la guerre de position (tranchées)."],
+["1re Guerre mondiale","Qu'est-ce qu'une « guerre totale » ?",["Une guerre qui mobilise toutes les ressources (hommes, économie, opinion) et touche les civils","Une guerre qui concerne tous les pays du monde","Une guerre qui se termine sans armistice","Une guerre uniquement entre armées"],"Dans une guerre totale, toute la société participe : économie de guerre, femmes à l'usine, propagande, civils visés.","Pour une question de brevet, cite des exemples : obus fabriqués par les « munitionnettes », propagande, emprunts de guerre."],
+["1re Guerre mondiale","Quel peuple est victime d'un génocide perpétré par l'Empire ottoman en 1915 ?",["Les Arméniens","Les Tutsi","Les Kurdes","Les Grecs"],"En 1915-1916, environ 1,2 million d'Arméniens sont exterminés par le gouvernement ottoman.","Génocide = volonté d'exterminer un peuple entier en raison de son appartenance. Le génocide des Tutsi au Rwanda a eu lieu en 1994."],
+["1re Guerre mondiale","Quand l'armistice de la Première Guerre mondiale est-il signé ?",["Le 11 novembre 1918","Le 8 mai 1945","Le 28 juin 1919","Le 14 juillet 1918"],"L'armistice est signé à Rethondes le 11 novembre 1918 : les combats cessent.","8 mai 1945 = fin de la Seconde Guerre mondiale en Europe. 28 juin 1919 = traité de Versailles."],
+["1re Guerre mondiale","Quel traité de paix est imposé à l'Allemagne en 1919 ?",["Le traité de Versailles","Le traité de Rome","Le traité de Brest-Litovsk","Le traité de Maastricht"],"Le traité de Versailles déclare l'Allemagne responsable de la guerre, lui retire des territoires et lui impose des réparations.","Ce traité, vécu comme un « diktat » par les Allemands, nourrit le désir de revanche exploité ensuite par Hitler."],
+["Totalitarismes","En quelle année les bolcheviks prennent-ils le pouvoir en Russie ?",["1917","1905","1922","1929"],"En octobre 1917, Lénine et les bolcheviks prennent le pouvoir. L'URSS est créée en 1922.","Repères URSS : 1917 révolution, 1922 création de l'URSS, 1924 mort de Lénine, Staline au pouvoir ensuite."],
+["Totalitarismes","Quelle caractéristique est commune aux régimes totalitaires ?",["Un parti unique et un contrôle total de la société","Le pluralisme politique","La séparation des pouvoirs","Des élections libres"],"Un régime totalitaire contrôle tout : parti unique, culte du chef, propagande, embrigadement de la jeunesse, terreur.","Retiens les 4 piliers : parti unique, culte du chef, propagande / embrigadement, terreur (police politique, camps)."],
+["Totalitarismes","Quand Hitler devient-il chancelier d'Allemagne ?",["En janvier 1933","En 1929","En 1939","En 1923"],"Hitler est nommé chancelier le 30 janvier 1933, puis installe très vite une dictature.","1923 : putsch raté de Munich. 1929 : crise économique. 1933 : arrivée au pouvoir. 1939 : début de la guerre."],
+["Totalitarismes","Que prévoient les lois de Nuremberg de 1935 ?",["Elles excluent les Juifs de la citoyenneté allemande","Elles organisent le réarmement","Elles créent la Gestapo","Elles mettent fin à la guerre"],"Les lois de Nuremberg retirent la citoyenneté aux Juifs et interdisent les mariages entre Juifs et non-Juifs.","C'est une étape de l'antisémitisme d'État nazi qui mène ensuite à la Nuit de cristal (1938) puis à la Shoah."],
+["Totalitarismes","Que désigne le « goulag » ?",["Le système de camps de travail forcé en URSS","La police politique nazie","Le plan économique de Staline","Le parti communiste"],"Le goulag regroupe les camps où sont envoyés des millions d'opposants réels ou supposés sous Staline.","Ne confonds pas : goulag (URSS) et camps de concentration ou d'extermination (Allemagne nazie)."],
+["Totalitarismes","Quel régime Mussolini installe-t-il en Italie à partir de 1922 ?",["Le fascisme","Le nazisme","Le communisme","Une monarchie absolue"],"Mussolini arrive au pouvoir en 1922 après la Marche sur Rome et fonde le régime fasciste.","Fascisme (Italie, Mussolini), nazisme (Allemagne, Hitler), stalinisme (URSS, Staline)."],
+["Totalitarismes","Où commence la grande crise économique de 1929 ?",["Aux États-Unis, avec le krach de Wall Street","En Allemagne","En France","En URSS"],"Le jeudi 24 octobre 1929, la Bourse de New York s'effondre ; la crise gagne ensuite le monde.","En Allemagne, la crise fait exploser le chômage et aide les nazis à gagner des voix."],
+["2de Guerre mondiale","Quel événement déclenche la Seconde Guerre mondiale ?",["L'invasion de la Pologne par l'Allemagne le 1er septembre 1939","L'attaque de Pearl Harbor en 1941","La défaite de la France en 1940","L'annexion de l'Autriche en 1938"],"Le 1er septembre 1939, l'Allemagne envahit la Pologne ; la France et le Royaume-Uni lui déclarent la guerre le 3 septembre.","Pearl Harbor (décembre 1941) marque l'entrée en guerre des États-Unis, pas le début de la guerre."],
+["2de Guerre mondiale","Qui lance l'appel du 18 juin 1940 depuis Londres ?",["Le général de Gaulle","Le maréchal Pétain","Jean Moulin","Winston Churchill"],"Sur la radio de la BBC, de Gaulle appelle les Français à poursuivre le combat : c'est l'acte fondateur de la France libre.","Pétain, lui, demande l'armistice et dirige le régime de Vichy qui collabore avec l'Allemagne."],
+["2de Guerre mondiale","Qu'est-ce que la Shoah ?",["Le génocide des Juifs d'Europe par les nazis","La guerre éclair allemande","Le débarquement allié en Normandie","Une loi de Vichy"],"Environ 6 millions de Juifs ont été assassinés par les nazis, notamment dans les centres de mise à mort comme Auschwitz-Birkenau.","Les Tziganes ont aussi été victimes d'un génocide. Pour le brevet, cite les fusillades par les Einsatzgruppen et les chambres à gaz."],
+["Géographie : aires urbaines","Que comprend une aire d'attraction d'une ville ?",["Un pôle (ville-centre et banlieue) et une couronne de communes dont les habitants viennent y travailler","Uniquement la ville-centre","Seulement les campagnes","Toute la région administrative"],"Selon l'INSEE, l'aire d'attraction regroupe le pôle urbain et les communes de la couronne reliées à lui par les trajets domicile-travail.","Vocabulaire clé : ville-centre, banlieue, couronne périurbaine, navettes (trajets domicile-travail)."],
+["Géographie : aires urbaines","Qu'est-ce que la périurbanisation ?",["L'extension des villes sur les campagnes autour (lotissements, zones commerciales)","Le départ des habitants des campagnes vers les villes","La diminution de la population des villes","La construction de gratte-ciel en centre-ville"],"Beaucoup de familles s'installent en maison individuelle autour des villes : l'espace urbain s'étale.","Conséquences : dépendance à la voiture, embouteillages, artificialisation des sols."],
+["Géographie : aires urbaines","Environ quelle part de la population française vit dans l'aire d'attraction d'une ville ?",["Environ 93 %","Environ 50 %","Environ 70 %","Environ 30 %"],"Selon l'INSEE, environ 93 % des Français vivent dans l'aire d'attraction d'une ville : la France est très urbanisée.","Un chiffre précis bien placé dans un développement construit fait toujours bonne impression."],
+["Géographie : aires urbaines","Qu'est-ce que la métropolisation ?",["La concentration des populations, des activités et des pouvoirs dans les grandes villes","Le développement des petits villages","Le déclin des grandes villes","La création de nouvelles régions"],"Les métropoles (Paris, Lyon, Lille…) concentrent emplois qualifiés, sièges d'entreprises, universités et transports.","Paris est la seule ville mondiale française : on parle de « macrocéphalie » parisienne."],
+["Géographie : espaces productifs","Pour quelle activité la Beauce est-elle surtout connue ?",["La céréaliculture intensive (blé, orge…)","L'élevage en montagne","La viticulture","L'industrie automobile"],"La Beauce, au sud-ouest de Paris, est un grand espace agricole très productif et mécanisé.","Pour décrire un espace productif agricole, pense : intensif, mécanisé, tourné vers l'exportation, lié à l'agro-industrie."],
+["Géographie : espaces productifs","Qu'est-ce qu'un technopôle ?",["Un regroupement d'entreprises de haute technologie, d'universités et de centres de recherche","Un port industriel","Une zone agricole","Un grand centre commercial"],"Exemple : Sophia-Antipolis près de Nice, ou Paris-Saclay. Ils misent sur l'innovation.","Les technopôles sont souvent proches des métropoles, d'un aéroport et d'un cadre de vie attractif."],
+["Géographie : espaces productifs","Quel secteur d'activité regroupe les services (commerce, santé, éducation, tourisme…) ?",["Le secteur tertiaire","Le secteur primaire","Le secteur secondaire","Le secteur quaternaire"],"Le tertiaire représente environ les trois quarts des emplois en France.","Primaire = agriculture, pêche. Secondaire = industrie. Tertiaire = services."],
+["EMC","Quelle est la devise de la République française ?",["Liberté, Égalité, Fraternité","Travail, Famille, Patrie","Union, Force, Progrès","Paix, Justice, Liberté"],"La devise est inscrite à l'article 2 de la Constitution de 1958.","« Travail, Famille, Patrie » était la devise du régime de Vichy : à ne surtout pas confondre."],
+["EMC","En quelle année est votée la loi de séparation des Églises et de l'État ?",["1905","1789","1958","1882"],"La loi du 9 décembre 1905 garantit la liberté de conscience et la neutralité de l'État.","1882 = lois Ferry (école gratuite, laïque, obligatoire). 1958 = Ve République."],
+["EMC","Que signifie la laïcité ?",["L'État est neutre et garantit la liberté de croire ou de ne pas croire","Les religions sont interdites","Il existe une religion officielle","Chacun doit pratiquer une religion"],"La laïcité protège toutes les croyances, sans en favoriser aucune. Les agents publics doivent être neutres.","À l'école publique, les élèves ne portent pas de signes religieux ostensibles (loi de 2004)."],
+["EMC","En quelle année la Constitution de la Ve République a-t-elle été adoptée ?",["1958","1946","1875","1962"],"Adoptée par référendum en septembre 1958, à l'initiative du général de Gaulle.","1962 : réforme qui instaure l'élection du président de la République au suffrage universel direct."],
+["EMC","Quel symbole de la République représente une femme coiffée d'un bonnet phrygien ?",["Marianne","La Semeuse","Jeanne d'Arc","La Liberté de New York"],"Marianne incarne la République. On la trouve dans les mairies, sur les timbres et les pièces.","Les autres symboles : le drapeau tricolore, La Marseillaise, la devise, le 14 Juillet."]
+]},
+pc:{n:"Physique-Chimie",c:"#0c8599",ic:"⚛",q:[
+["Atomes et ions","Comment est constitué un atome ?",["Un noyau (protons + neutrons) entouré d'électrons","Un noyau d'électrons entouré de protons","Uniquement de protons et d'électrons collés","De molécules"],"Le noyau, au centre, contient les protons et les neutrons. Les électrons se déplacent autour.","Proton = +, neutron = neutre, électron = −. Les protons et neutrons sont appelés nucléons."],
+["Atomes et ions","Quelle est la charge électrique d'un proton ?",["Positive","Négative","Nulle","Elle varie selon l'atome"],"Le proton porte une charge positive, l'électron une charge négative de même valeur.","Moyen mnémotechnique : Proton → Positif."],
+["Atomes et ions","Pourquoi un atome est-il électriquement neutre ?",["Il a autant de protons que d'électrons","Il a autant de neutrons que d'électrons","Il n'a pas de charges","Ses neutrons annulent les charges"],"Les charges positives des protons compensent exactement les charges négatives des électrons.","Les neutrons sont neutres : ils n'interviennent pas dans le calcul de la charge."],
+["Atomes et ions","L'ion sodium Na⁺ est un atome de sodium qui a…",["perdu un électron","gagné un électron","perdu un proton","gagné un proton"],"Un électron (négatif) en moins : il y a un proton de plus que d'électrons, d'où la charge +.","Le noyau ne change JAMAIS dans un ion : seuls les électrons sont gagnés ou perdus."],
+["Atomes et ions","L'atome de chlore possède 17 protons. Combien d'électrons possède l'ion chlorure Cl⁻ ?",["18","16","17","35"],"Cl⁻ a gagné un électron : 17 + 1 = 18 électrons.","Ion négatif = électrons gagnés. Ion positif = électrons perdus."],
+["Atomes et ions","L'atome de cuivre a 29 protons. Combien d'électrons possède l'ion Cu²⁺ ?",["27","31","29","2"],"Cu²⁺ a perdu 2 électrons : 29 − 2 = 27 électrons.","Le chiffre dans la charge (²⁺) indique combien d'électrons ont été perdus."],
+["Atomes et ions","Que représente le numéro atomique Z ?",["Le nombre de protons du noyau","Le nombre de neutrons","Le nombre de nucléons","Le nombre d'électrons perdus"],"Z indique le nombre de protons, et donc aussi le nombre d'électrons d'un atome neutre. Il identifie l'élément chimique.","Z = protons. A = nucléons (protons + neutrons). Neutrons = A − Z."],
+["Atomes et ions","Comment se compare la taille du noyau à celle de l'atome ?",["Le noyau est environ 100 000 fois plus petit que l'atome","Ils ont la même taille","Le noyau est 10 fois plus petit","Le noyau est plus grand que l'atome"],"L'atome est essentiellement constitué de vide : on parle de structure lacunaire.","Image : si le noyau était une bille de 1 cm au centre d'un stade, les électrons seraient dans les tribunes."],
+["Atomes et ions","Quelle particule est de loin la plus légère ?",["L'électron","Le proton","Le neutron","Le noyau"],"L'électron est environ 2 000 fois plus léger qu'un proton : la masse de l'atome est presque entièrement dans son noyau.","Masse de l'atome ≈ masse du noyau."],
+["Atomes et ions","Quelle est la formule de la molécule d'eau ?",["H₂O","HO₂","H₂O₂","OH"],"Une molécule d'eau contient 2 atomes d'hydrogène et 1 atome d'oxygène.","Le petit chiffre en indice indique le nombre d'atomes de l'élément qui le précède (pas de chiffre = 1)."],
+["Masse volumique","Quelle est la formule de la masse volumique ρ ?",["ρ = m / V","ρ = m × V","ρ = V / m","ρ = m + V"],"La masse volumique est la masse d'un volume donné de matière : masse divisée par volume.","Vérifie avec les unités : g/cm³ ou kg/m³, c'est bien une masse DIVISÉE par un volume."],
+["Masse volumique","Un objet de 200 g a un volume de 250 cm³. Quelle est sa masse volumique ?",["0,8 g/cm³","1,25 g/cm³","50 g/cm³","50 000 g/cm³"],"ρ = m / V = 200 ÷ 250 = 0,8 g/cm³. Il est moins dense que l'eau : il flotte.","Ne pas inverser : on divise la MASSE par le VOLUME."],
+["Masse volumique","Quelle est la masse volumique de l'eau ?",["1 g/cm³ (soit 1 000 kg/m³)","10 g/cm³","0,1 g/cm³","100 kg/m³"],"1 L d'eau a une masse de 1 kg : ρ = 1 kg/L = 1 g/cm³ = 1 000 kg/m³.","Valeur de référence à connaître par cœur pour savoir si un objet flotte ou coule."],
+["Masse volumique","L'huile a une masse volumique de 0,92 g/mL. Que se passe-t-il si on en verse dans l'eau ?",["Elle flotte au-dessus de l'eau","Elle coule au fond","Elle se mélange à l'eau","Elle s'évapore"],"0,92 g/mL est inférieur à 1 g/mL : l'huile est moins dense que l'eau, elle reste au-dessus.","Moins dense que le liquide → flotte. Plus dense → coule."],
+["Acides et bases","Une solution a un pH de 3. Elle est…",["acide","basique","neutre","salée"],"pH < 7 : solution acide. pH = 7 : neutre. pH > 7 : basique.","Plus le pH est proche de 0, plus la solution est acide."],
+["Acides et bases","Quel est le pH d'une solution neutre comme l'eau pure ?",["7","0","14","1"],"L'eau pure a un pH de 7 à 25 °C.","Échelle de pH : de 0 (très acide) à 14 (très basique), 7 au milieu."],
+["Acides et bases","On dilue une solution acide avec beaucoup d'eau. Son pH…",["augmente et se rapproche de 7","diminue","ne change pas","devient égal à 0"],"La dilution diminue la concentration en ions H⁺ : la solution devient moins acide, son pH remonte vers 7 sans le dépasser.","Diluer un acide ne le rend jamais basique : le pH reste en dessous de 7."],
+["Acides et bases","Quel ion est responsable du caractère acide d'une solution ?",["L'ion hydrogène H⁺","L'ion hydroxyde HO⁻","L'ion sodium Na⁺","L'ion chlorure Cl⁻"],"Une solution acide contient plus d'ions H⁺ que d'ions HO⁻.","Acide → H⁺ majoritaires. Basique → HO⁻ majoritaires. Neutre → autant des deux."],
+["Acides et bases","Un acide réagit avec du fer en produisant un gaz. Quel test permet d'identifier ce dihydrogène ?",["Une légère détonation au contact d'une flamme","L'eau de chaux qui se trouble","Une bûchette incandescente qui se rallume","Le sulfate de cuivre qui bleuit"],"Le dihydrogène produit une petite détonation (« pop ») en présence d'une flamme.","Eau de chaux → dioxyde de carbone. Bûchette qui se rallume → dioxygène. Sulfate de cuivre → eau."],
+["Transformations chimiques","Lors d'une transformation chimique, qu'est-ce qui se conserve ?",["La masse totale et les atomes","Les molécules","Le volume","La couleur"],"Les atomes se réorganisent pour former de nouvelles molécules, mais aucun n'apparaît ni ne disparaît : la masse se conserve.","Lavoisier : « Rien ne se perd, rien ne se crée, tout se transforme. »"],
+["Mouvement et vitesse","Quelle est la formule de la vitesse ?",["v = d / t","v = d × t","v = t / d","v = d + t"],"La vitesse est la distance parcourue divisée par la durée du parcours.","Avec le triangle d / (v × t) : d = v × t, t = d / v, v = d / t."],
+["Mouvement et vitesse","Une voiture parcourt 150 km en 2 h. Quelle est sa vitesse moyenne ?",["75 km/h","300 km/h","152 km/h","1,33 km/h"],"v = d / t = 150 ÷ 2 = 75 km/h.","Les unités te guident : km et h donnent des km/h."],
+["Mouvement et vitesse","Convertis 36 km/h en m/s.",["10 m/s","36 m/s","3,6 m/s","129,6 m/s"],"36 km/h = 36 000 m en 3 600 s, soit 10 m/s.","Pour passer de km/h à m/s, divise par 3,6. Dans l'autre sens, multiplie par 3,6."],
+["Mouvement et vitesse","Un passager est assis dans un train qui roule. Par rapport à quoi est-il immobile ?",["Par rapport au train","Par rapport au quai","Par rapport aux arbres","Par rapport au Soleil"],"Le mouvement dépend du référentiel choisi : le passager ne bouge pas par rapport au train, mais bouge par rapport au quai.","Commence toujours par préciser le référentiel : « Dans le référentiel terrestre… »."],
+["Mouvement et vitesse","Une balle tombe en ligne droite et va de plus en plus vite. Son mouvement est…",["rectiligne accéléré","rectiligne uniforme","circulaire accéléré","rectiligne ralenti"],"Trajectoire droite = rectiligne. Vitesse qui augmente = accéléré.","Décris un mouvement en 2 mots : la trajectoire (rectiligne, circulaire, curviligne) + la vitesse (uniforme, accéléré, ralenti)."]
+]},
+svt:{n:"SVT",c:"#2f9e44",ic:"ADN",q:[
+["Information génétique","Où se trouve l'information génétique dans une cellule ?",["Dans le noyau, sur les chromosomes","Dans le cytoplasme","Dans la membrane","Dans le sang"],"Les chromosomes, formés d'ADN, sont dans le noyau de chaque cellule.","Chaîne à retenir : cellule → noyau → chromosomes → ADN → gènes."],
+["Information génétique","Combien de chromosomes possède une cellule humaine (hors gamètes) ?",["46, soit 23 paires","23","44","92"],"Une cellule humaine contient 23 paires de chromosomes : 22 paires d'autosomes + 1 paire de chromosomes sexuels.","Dans chaque paire, un chromosome vient du père, l'autre de la mère."],
+["Information génétique","Quels chromosomes sexuels possède un garçon ?",["XY","XX","YY","Un seul X"],"Les garçons ont un chromosome X et un chromosome Y ; les filles ont deux chromosomes X.","C'est le chromosome Y qui déclenche le développement masculin."],
+["Information génétique","Qu'est-ce qu'un gène ?",["Une portion d'ADN qui détermine un caractère héréditaire","Un chromosome entier","Une cellule reproductrice","Une protéine du sang"],"Un gène est un morceau d'un chromosome qui contient l'information pour un caractère (ex. le groupe sanguin).","Un chromosome porte des centaines ou des milliers de gènes."],
+["Information génétique","Que sont les allèles ?",["Les différentes versions d'un même gène","Deux chromosomes identiques","Des cellules issues de la mitose","Des gènes situés sur des chromosomes différents"],"Par exemple, le gène du groupe sanguin existe en trois versions : les allèles A, B et O.","Un individu possède 2 allèles pour chaque gène (un sur chaque chromosome de la paire)."],
+["Information génétique","Quelle est la forme de la molécule d'ADN ?",["Une double hélice","Une sphère","Un simple fil droit","Un anneau"],"L'ADN est formé de deux brins enroulés l'un autour de l'autre.","La séquence de l'ADN (l'ordre de ses éléments) est un « code » qui porte l'information."],
+["Information génétique","Qu'est-ce que le phénotype ?",["L'ensemble des caractères observables d'un individu","L'ensemble de ses gènes","Le nombre de ses chromosomes","Un type de cellule"],"Le phénotype, c'est ce qu'on observe (couleur des yeux, groupe sanguin…). Le génotype, ce sont les allèles possédés.","Le phénotype dépend du génotype mais aussi parfois de l'environnement (alimentation, soleil…)."],
+["Information génétique","Qu'est-ce qu'une mutation ?",["Une modification de la séquence de l'ADN","Une division cellulaire","La rencontre de deux gamètes","Un changement de groupe sanguin au cours de la vie"],"Une mutation modifie l'ADN et peut créer un nouvel allèle. Elle se produit au hasard.","Les mutations sont à l'origine de la diversité des allèles, donc de la biodiversité."],
+["Division cellulaire","Que produit la mitose ?",["Deux cellules filles identiques à la cellule mère","Quatre gamètes différents","Une cellule-œuf","Deux cellules avec 23 chromosomes"],"La mitose permet la croissance et le renouvellement des cellules : chaque cellule fille reçoit les mêmes 46 chromosomes.","Mitose = copie conforme. Méiose = fabrication des gamètes avec moitié moins de chromosomes."],
+["Division cellulaire","Avant une mitose, que se passe-t-il pour chaque chromosome ?",["Il se duplique et forme deux chromatides","Il se divise en deux moitiés différentes","Il disparaît","Il fusionne avec un autre"],"L'ADN est copié : chaque chromosome devient double (2 chromatides identiques), qui seront ensuite séparées.","Sur un schéma, un chromosome dupliqué a la forme d'un X."],
+["Division cellulaire","Combien de chromosomes contient un gamète humain ?",["23, un de chaque paire","46","92","22"],"La méiose sépare les chromosomes de chaque paire : un spermatozoïde ou un ovule n'a qu'un chromosome de chaque paire.","Gamète = 23 chromosomes. Cellule-œuf = 23 + 23 = 46."],
+["Reproduction et hérédité","Qu'est-ce que la fécondation ?",["L'union d'un spermatozoïde et d'un ovule qui forme une cellule-œuf à 46 chromosomes","La division d'une cellule en deux","La formation des gamètes","La copie de l'ADN"],"La fécondation réunit les 23 chromosomes du père et les 23 chromosomes de la mère.","Méiose (÷2) puis fécondation (×2) : le nombre de chromosomes reste stable de génération en génération."],
+["Reproduction et hérédité","Qu'est-ce qui détermine le sexe de l'enfant ?",["Le chromosome sexuel apporté par le spermatozoïde (X ou Y)","Le chromosome apporté par l'ovule","L'alimentation de la mère","La date de la fécondation"],"L'ovule apporte toujours un X. Le spermatozoïde apporte un X (fille) ou un Y (garçon).","Fais un tableau de croisement : X/X → fille, X/Y → garçon."],
+["Reproduction et hérédité","Quelle est la probabilité qu'un couple ait une fille ?",["1/2","1/4","3/4","1"],"La moitié des spermatozoïdes portent un X, l'autre moitié un Y : une chance sur deux.","Chaque naissance est indépendante : avoir déjà deux garçons ne change pas la probabilité pour le suivant."],
+["Reproduction et hérédité","Les allèles A et B sont dominants sur O. Une personne a les allèles A et O. Quel est son groupe sanguin ?",["Groupe A","Groupe O","Groupe AB","Groupe B"],"L'allèle A, dominant, s'exprime ; l'allèle O, récessif, est masqué.","Un allèle récessif ne s'exprime que s'il est présent en deux exemplaires (OO)."],
+["Reproduction et hérédité","Un parent est AO et l'autre BO. Peuvent-ils avoir un enfant du groupe O ?",["Oui, si chacun transmet son allèle O","Non, c'est impossible","Seulement si c'est un garçon","Seulement si un parent est O"],"Chaque parent peut transmettre O : l'enfant OO sera du groupe O (probabilité 1/4).","Utilise un tableau de croisement : allèles du père en ligne, de la mère en colonne."],
+["Reproduction et hérédité","Pourquoi deux frères (non jumeaux) ont-ils des allèles différents ?",["La méiose et la fécondation mélangent les allèles au hasard","Ils ont des parents différents","Leurs gènes changent avec l'âge","À cause de leur alimentation"],"Chaque gamète reçoit une combinaison unique d'allèles, et la rencontre des gamètes est aléatoire.","Seuls les vrais jumeaux (issus d'une même cellule-œuf) ont les mêmes allèles."],
+["Reproduction et hérédité","Qu'est-ce qu'un caryotype ?",["Une photographie des chromosomes rangés par paires","Une carte des gènes d'un chromosome","Une analyse de sang","Un arbre généalogique"],"Le caryotype permet de compter les chromosomes et de repérer une anomalie de nombre.","On classe les paires par taille décroissante, la paire 23 (sexuelle) est placée à la fin."],
+["Reproduction et hérédité","Que montre le caryotype d'une personne porteuse de trisomie 21 ?",["Trois chromosomes 21 au lieu de deux","Un chromosome 21 en moins","Deux chromosomes Y","Un chromosome 21 cassé"],"La personne possède 47 chromosomes, avec un chromosome 21 en trop.","Cette anomalie vient le plus souvent d'une erreur de répartition des chromosomes pendant la méiose."],
+["Reproduction et hérédité","Quelle cellule ne contient que 23 chromosomes ?",["Un gamète (ovule ou spermatozoïde)","Une cellule de peau","Un neurone","Une cellule-œuf"],"Toutes les cellules du corps ont 46 chromosomes, sauf les gamètes qui en ont 23.","La cellule-œuf a 46 chromosomes, car elle vient de la fusion de deux gamètes."],
+["Biodiversité et évolution","Que dit la théorie de la sélection naturelle (Darwin) ?",["Les individus aux caractères avantageux survivent et se reproduisent davantage","Les êtres vivants changent volontairement pour s'adapter","Les espèces n'évoluent jamais","Seuls les plus gros animaux survivent"],"Les caractères favorables dans un milieu donné sont transmis plus souvent : au fil des générations, la population évolue.","Variation au hasard (mutations) + tri par le milieu = évolution."],
+["Biodiversité et évolution","Que désigne la biodiversité ?",["La diversité des écosystèmes, des espèces et des gènes","Uniquement le nombre d'espèces animales","Le nombre de plantes dans une forêt","Les espèces protégées"],"La biodiversité s'observe à trois niveaux : écosystèmes, espèces et individus (allèles).","Pour le brevet, cite les 3 niveaux : c'est souvent attendu."],
+["Biodiversité et évolution","Quelle est la relation entre l'Homme et le chimpanzé ?",["Ils partagent un ancêtre commun","L'Homme descend du chimpanzé","Ils n'ont aucun lien de parenté","Le chimpanzé descend de l'Homme"],"Hommes et chimpanzés sont des « cousins » : ils descendent d'une même espèce ancestrale, aujourd'hui disparue.","On parle de parenté, jamais de descendance directe entre deux espèces actuelles."],
+["Biodiversité et évolution","Il y a combien de temps les dinosaures non aviens ont-ils disparu ?",["Environ 66 millions d'années","Environ 6 000 ans","Environ 1 million d'années","Environ 4,5 milliards d'années"],"La crise biologique de la fin du Crétacé, il y a 66 millions d'années, a fait disparaître de nombreuses espèces.","4,5 milliards d'années, c'est l'âge de la Terre. Les oiseaux sont des descendants des dinosaures."]
+]},
+tech:{n:"Technologie",c:"#7048e8",ic:"⚙",q:[
+["Analyse d'un objet","Qu'est-ce qu'un cahier des charges ?",["Un document qui décrit le besoin et les contraintes d'un objet à concevoir","La notice d'utilisation de l'objet","La facture de l'objet","Le plan de montage"],"Le cahier des charges fixe ce que l'objet doit faire et les contraintes à respecter (prix, taille, énergie…).","Il s'écrit AVANT la conception : c'est le point de départ d'un projet."],
+["Analyse d'un objet","Le service rendu par un objet à son utilisateur s'appelle…",["la fonction d'usage","la fonction d'estime","la contrainte","la fonction technique"],"La fonction d'usage répond à la question : « À quoi sert l'objet ? »","Fonction d'estime = ce qui rend l'objet agréable ou désirable (couleur, design, marque)."],
+["Chaînes d'information et d'énergie","Quelles sont les fonctions de la chaîne d'information ?",["Acquérir, traiter, communiquer","Alimenter, distribuer, convertir, transmettre","Mesurer, couper, coller","Concevoir, fabriquer, vendre"],"La chaîne d'information récupère des données (capteurs), les traite (programme) et envoie des ordres.","Chaîne d'énergie = alimenter, distribuer, convertir, transmettre."],
+["Chaînes d'information et d'énergie","Quelles sont les fonctions de la chaîne d'énergie ?",["Alimenter, distribuer, convertir, transmettre","Acquérir, traiter, communiquer","Stocker, recycler, jeter","Lire, écrire, compter"],"L'énergie est fournie (pile, secteur), distribuée (relais, carte), convertie (moteur) puis transmise (engrenages, roues).","Fais le lien : la chaîne d'information donne les ordres, la chaîne d'énergie les exécute."],
+["Chaînes d'information et d'énergie","À quelle fonction appartient un capteur ?",["Acquérir (chaîne d'information)","Convertir (chaîne d'énergie)","Transmettre (chaîne d'énergie)","Alimenter (chaîne d'énergie)"],"Un capteur prélève une information sur l'environnement (lumière, température, présence…).","Capteur = « les sens » de l'objet. Carte programmable = « le cerveau ». Actionneur = « les muscles »."],
+["Chaînes d'information et d'énergie","Quel est le rôle d'un moteur électrique ?",["Convertir l'énergie électrique en énergie mécanique","Stocker l'énergie électrique","Mesurer une vitesse","Traiter l'information"],"Le moteur transforme l'électricité en mouvement de rotation.","Une lampe convertit l'énergie électrique en énergie lumineuse (et thermique)."],
+["Chaînes d'information et d'énergie","Quel est le rôle d'une carte programmable (Arduino, micro:bit) ?",["Traiter l'information grâce à un programme","Fournir l'énergie","Transmettre un mouvement","Mesurer la température"],"Le microcontrôleur exécute le programme : il lit les capteurs et commande les actionneurs.","Traiter = décider quoi faire selon les informations reçues."],
+["Chaînes d'information et d'énergie","Lequel de ces éléments est un actionneur ?",["Un moteur","Un capteur de lumière","Un bouton-poussoir","Un thermomètre"],"Un actionneur agit sur l'environnement : moteur, LED, buzzer, vérin…","Les trois autres propositions sont des capteurs : ils acquièrent une information."],
+["Chaînes d'information et d'énergie","Quel type d'information délivre un bouton-poussoir ?",["Logique (tout ou rien : 0 ou 1)","Analogique","Une température","Un son"],"Un bouton n'a que deux états : appuyé (1) ou relâché (0).","Information logique = 2 états. Information analogique = valeurs continues (ex. température)."],
+["Chaînes d'information et d'énergie","Quel type d'information délivre un capteur de température ?",["Analogique (une valeur qui varie de façon continue)","Logique (0 ou 1)","Aucune information","Une image"],"La température peut prendre une infinité de valeurs : l'information est analogique.","La carte programmable la convertit ensuite en valeur numérique pour la traiter."],
+["Programmation","Le script « répéter 4 fois : avancer de 50, tourner de 90° » dessine…",["un carré","un triangle","un cercle","une ligne droite"],"4 côtés de même longueur avec 4 angles droits : c'est un carré.","Pour un polygone régulier à n côtés, l'angle de rotation est 360° ÷ n (triangle : 120°)."],
+["Programmation","Comment appelle-t-on l'instruction « si… alors… sinon… » ?",["Une structure conditionnelle","Une boucle","Une variable","Un capteur"],"Le programme choisit une action selon qu'une condition est vraie ou fausse.","Boucle = répéter. Condition = choisir. Variable = mémoriser."],
+["Programmation","Qu'est-ce qu'une variable en programmation ?",["Un espace mémoire qui stocke une valeur pouvant changer","Une instruction de répétition","Un capteur","Une erreur du programme"],"Exemple : une variable « score » qui augmente à chaque point gagné.","Pense à initialiser la variable au début du programme (ex. mettre score à 0)."],
+["Réseaux informatiques","Que permet une adresse IP ?",["Identifier un appareil sur un réseau","Mesurer la vitesse d'Internet","Protéger contre les virus","Stocker des fichiers"],"Chaque appareil connecté a une adresse IP qui permet de lui envoyer des données (ex. 192.168.1.12).","C'est comme une adresse postale pour les ordinateurs."],
+["Réseaux informatiques","Quel est le rôle d'un routeur (comme une box Internet) ?",["Relier des réseaux différents et acheminer les données","Afficher des pages web","Stocker des photos","Fabriquer de l'électricité"],"Le routeur fait le lien entre le réseau local de la maison et Internet.","Le commutateur (switch) relie des appareils d'un même réseau local ; le routeur relie des réseaux entre eux."],
+["Réseaux informatiques","Combien de bits contient un octet ?",["8","10","2","1 024"],"Un octet = 8 bits. Un bit vaut 0 ou 1.","1 ko ≈ 1 000 octets, 1 Mo ≈ 1 000 ko, 1 Go ≈ 1 000 Mo."],
+["Réseaux informatiques","Que signifie le « S » de HTTPS dans une adresse web ?",["Que la communication est sécurisée (chiffrée)","Que le site est rapide","Que le site est en Suisse","Que le site est gratuit"],"HTTPS chiffre les données échangées entre ton navigateur et le site : elles ne peuvent pas être lues en route.","Vérifie la présence de HTTPS (et du cadenas) avant de saisir un mot de passe."],
+["Matériaux et environnement","Laquelle de ces énergies est renouvelable ?",["L'énergie solaire","Le pétrole","Le charbon","Le gaz naturel"],"Le soleil est une source inépuisable à notre échelle. Pétrole, charbon et gaz sont des énergies fossiles, en quantité limitée.","Renouvelables : solaire, éolien, hydraulique, biomasse, géothermie."],
+["Matériaux et environnement","Qu'est-ce que l'analyse du cycle de vie d'un objet ?",["L'étude de son impact environnemental, de l'extraction des matériaux au recyclage","Sa durée de garantie","Le calcul de son prix","Sa notice d'entretien"],"On étudie toutes les étapes : matières premières, fabrication, transport, utilisation, fin de vie.","Pour réduire l'impact : matériaux recyclés, objet réparable, transport court."],
+["Matériaux et environnement","À quelle famille de matériaux appartient l'aluminium ?",["Les métaux","Les matières plastiques","Les matériaux organiques","Les céramiques"],"L'aluminium est un métal léger, bon conducteur et facilement recyclable.","Familles : métaux, plastiques, organiques (bois, coton), céramiques (verre, terre cuite), composites."]
+]}
+};;
+// 2e trimestre
+const B2={
+maths:[
+["Fonctions","f(x) = 2x − 3. Quelle est l'image de 4 par f ?",["5","−5","11","3,5"],"f(4) = 2 × 4 − 3 = 8 − 3 = 5.","Image : on remplace x par le nombre donné et on calcule."],
+["Fonctions","f(x) = 3x + 1. Quel est l'antécédent de 7 par f ?",["2","22","8/3","7"],"On résout 3x + 1 = 7 : 3x = 6, donc x = 2.","Antécédent : on cherche x tel que f(x) = le nombre donné, donc on résout une équation."],
+["Fonctions","On sait que f(−2) = 5. Que peut-on dire ?",["5 est l'image de −2","−2 est l'image de 5","5 est un antécédent de −2","f est forcément linéaire"],"f(−2) = 5 se lit : l'image de −2 est 5, et −2 est un antécédent de 5.","Dans f(a) = b : a est l'antécédent (axe horizontal), b est l'image (axe vertical)."],
+["Fonctions linéaires et affines","Laquelle de ces fonctions est linéaire ?",["f(x) = −4x","f(x) = 4x + 1","f(x) = x²","f(x) = 4"],"Une fonction linéaire s'écrit f(x) = ax. Seule −4x a cette forme.","Linéaire = ax (droite passant par l'origine). Affine = ax + b."],
+["Fonctions linéaires et affines","La représentation graphique d'une fonction affine est…",["une droite","une parabole","un cercle","une courbe en escalier"],"Toute fonction affine f(x) = ax + b est représentée par une droite.","Si b = 0 (fonction linéaire), la droite passe par l'origine du repère."],
+["Fonctions linéaires et affines","f(x) = −2x + 5. Quel est le coefficient directeur ?",["−2","5","2","−5"],"Dans f(x) = ax + b, a est le coefficient directeur et b l'ordonnée à l'origine.","a négatif : la droite descend. a positif : la droite monte."],
+["Fonctions linéaires et affines","Une fonction affine vérifie f(0) = 3 et f(2) = 7. Quelle est son expression ?",["f(x) = 2x + 3","f(x) = 3x + 2","f(x) = 7x + 3","f(x) = 4x + 3"],"b = f(0) = 3 et a = (7 − 3) ÷ (2 − 0) = 2. Donc f(x) = 2x + 3.","a = (variation des images) ÷ (variation des antécédents)."],
+["Fonctions linéaires et affines","Un abonnement coûte 10 € par mois plus 2 € par film. Quel est le prix pour x films ?",["f(x) = 2x + 10","f(x) = 10x + 2","f(x) = 12x","f(x) = 20x"],"Partie fixe 10 €, partie variable 2x : c'est une fonction affine.","Partie fixe = b ; prix unitaire = a."],
+["Trigonométrie","Dans un triangle rectangle, le cosinus d'un angle aigu est égal à…",["côté adjacent ÷ hypoténuse","côté opposé ÷ hypoténuse","côté opposé ÷ côté adjacent","hypoténuse ÷ côté adjacent"],"Le cosinus est le rapport du côté adjacent à l'angle sur l'hypoténuse.","SOH CAH TOA : Sinus = Opposé/Hypoténuse, Cosinus = Adjacent/Hypoténuse, Tangente = Opposé/Adjacent."],
+["Trigonométrie","Triangle ABC rectangle en B, AB = 4 cm et AC = 8 cm. Combien mesure l'angle Â ?",["60°","30°","45°","90°"],"cos Â = AB/AC = 4/8 = 0,5. Or cos 60° = 0,5, donc Â = 60°.","Pour trouver un angle : touche arccos (cos⁻¹) de la calculatrice, en mode degrés."],
+["Trigonométrie","Dans un triangle rectangle, un angle mesure 30° et l'hypoténuse 10 cm. Combien mesure le côté opposé à cet angle ?",["5 cm","8,66 cm","10 cm","20 cm"],"sin 30° = opposé ÷ hypoténuse, donc opposé = 10 × sin 30° = 10 × 0,5 = 5 cm.","Choisis la formule qui relie ce que tu connais et ce que tu cherches : opposé + hypoténuse → sinus."],
+["Trigonométrie","Quelle formule relie le côté opposé et le côté adjacent à un angle ?",["La tangente","Le cosinus","Le sinus","Le théorème de Pythagore"],"tan = opposé ÷ adjacent.","TOA : Tangente = Opposé / Adjacent."],
+["Transformations","Une homothétie de rapport 3 multiplie les longueurs par 3. Par combien sont multipliées les aires ?",["9","3","6","27"],"Les aires sont multipliées par le carré du rapport : 3² = 9. Les volumes par 3³ = 27.","Longueurs × k, aires × k², volumes × k³."],
+["Transformations","Une homothétie de rapport −1 correspond à…",["une symétrie centrale","une symétrie axiale","une translation","une rotation de 90°"],"Chaque point est envoyé de l'autre côté du centre, à la même distance : c'est une symétrie centrale.","Rapport négatif : l'image est de l'autre côté du centre."],
+["Transformations","Quelle transformation fait glisser une figure sans la tourner ?",["La translation","La rotation","La symétrie axiale","L'homothétie"],"Une translation déplace la figure selon une direction, un sens et une longueur.","Translation = glissement ; rotation = tourner autour d'un point ; symétrie axiale = pliage."],
+["Transformations","Une homothétie de rapport 0,5 produit…",["une réduction de la figure","un agrandissement","une figure identique","une figure retournée"],"Rapport entre 0 et 1 : les longueurs sont divisées par 2.","k > 1 : agrandissement. 0 < k < 1 : réduction."]
+],
+fr:[
+["Dénoncer les travers de la société","Qu'est-ce que la satire ?",["Une critique moqueuse des défauts d'une personne ou d'une société","Un poème d'amour","Le récit de sa propre vie","Un texte scientifique"],"La satire ridiculise pour dénoncer (Fables de La Fontaine, Lettres persanes de Montesquieu…).","L'humour est une arme : on fait rire pour faire réfléchir."],
+["Dénoncer les travers de la société","Quel procédé consiste à dire le contraire de ce que l'on pense pour se moquer ?",["L'ironie","La litote","L'anaphore","La métaphore"],"« Bravo, quel beau travail ! » devant une catastrophe : c'est ironique.","Indice de l'ironie : un décalage entre les mots et la situation."],
+["Dénoncer les travers de la société","Dans quelle œuvre Voltaire dénonce-t-il l'esclavage avec l'épisode du « nègre de Surinam » ?",["Candide","Les Misérables","Le Cid","Les Fleurs du mal"],"Dans Candide (1759), l'esclave mutilé montre la cruauté du système esclavagiste.","Retiens un auteur engagé par siècle : Voltaire (XVIIIe), Hugo (XIXe), Zola (fin XIXe)."],
+["Argumentation","Dans un texte argumentatif, qu'est-ce que la thèse ?",["L'opinion que défend l'auteur","Un exemple concret","Le titre du texte","Une citation"],"La thèse est la position défendue ; les arguments la justifient ; les exemples les illustrent.","Thèse, arguments, exemples : c'est la structure attendue dans un sujet de réflexion."],
+["Argumentation","Quel connecteur introduit une opposition ?",["Cependant","Donc","Car","Ensuite"],"« Cependant » marque une opposition, comme mais, pourtant, néanmoins.","Cause : car, parce que. Conséquence : donc, ainsi. Opposition : mais, cependant."],
+["Visions poétiques du monde","Combien de syllabes compte un alexandrin ?",["12","10","8","14"],"L'alexandrin compte 12 syllabes, le décasyllabe 10, l'octosyllabe 8.","Le « e » muet se prononce devant une consonne, pas devant une voyelle ni en fin de vers."],
+["Visions poétiques du monde","De quoi est composé un sonnet ?",["Deux quatrains et deux tercets","Trois quatrains","Quatorze tercets","Quatre quatrains"],"Le sonnet compte 14 vers : 2 strophes de 4 vers puis 2 strophes de 3 vers.","Quatrain = 4 vers, tercet = 3 vers, distique = 2 vers."],
+["Visions poétiques du monde","Des rimes disposées ABAB sont des rimes…",["croisées","embrassées","suivies (plates)","libres"],"ABAB = croisées. ABBA = embrassées. AABB = suivies.","Embrassées : la rime B est « dans les bras » de la rime A."],
+["Visions poétiques du monde","Comment s'appelle la répétition d'un même mot en début de vers ou de phrase ?",["Une anaphore","Une allitération","Une assonance","Une périphrase"],"Ex. « Rome, l'unique objet… / Rome, à qui… » (Corneille).","Allitération = répétition d'un son consonne ; assonance = d'un son voyelle."],
+["Grammaire","Mets à la voix passive : « Le chat mange la souris. »",["La souris est mangée par le chat.","La souris a mangé le chat.","Le chat est mangé par la souris.","La souris mange le chat."],"Le COD devient sujet, le verbe devient être + participe passé au même temps, le sujet devient complément d'agent.","Seuls les verbes qui ont un COD peuvent passer à la voix passive."],
+["Grammaire","Dans « La lettre a été écrite par Paul », quelle est la fonction de « par Paul » ?",["Complément d'agent","COD","Complément du nom","Sujet"],"À la voix passive, celui qui fait l'action est le complément d'agent, introduit par « par » ou « de ».","Remets à l'actif pour vérifier : « Paul a écrit la lettre »."],
+["Grammaire","« Si j'avais le temps, je voyagerais. » À quel mode et temps est « voyagerais » ?",["Conditionnel présent","Futur simple","Imparfait","Subjonctif présent"],"Terminaison -rais : conditionnel présent, qui exprime ici une hypothèse.","Futur : je voyagerai (sans s). Conditionnel : je voyagerais (avec s)."],
+["Grammaire","« Le vent souffle ; la pluie tombe. » Ces deux propositions sont…",["juxtaposées","coordonnées","subordonnées","relatives"],"Elles sont séparées par un signe de ponctuation, sans mot de liaison.","Juxtaposées : virgule, point-virgule, deux-points. Coordonnées : mais, ou, et, donc, or, ni, car."]
+],
+hg:[
+["La France occupée","Comment s'appelle le régime dirigé par Pétain de 1940 à 1944 ?",["Le régime de Vichy (l'État français)","La IVe République","La France libre","Le Front populaire"],"Le 10 juillet 1940, Pétain obtient les pleins pouvoirs et met fin à la IIIe République.","Vichy = Révolution nationale, collaboration, devise « Travail, Famille, Patrie »."],
+["La France occupée","Qu'est-ce que la collaboration ?",["La coopération du régime de Vichy avec l'Allemagne nazie","L'union des mouvements de résistance","L'aide des Alliés à la France","Un traité de paix"],"Vichy collabore : économie, travailleurs envoyés en Allemagne, persécution des Juifs (rafle du Vél d'Hiv, 1942).","Cite un exemple précis : la rafle du Vél d'Hiv, menée par la police française."],
+["La France occupée","Qui unifie les mouvements de la Résistance intérieure au sein du CNR en 1943 ?",["Jean Moulin","Philippe Pétain","Pierre Laval","Winston Churchill"],"Envoyé par de Gaulle, Jean Moulin crée le Conseil national de la Résistance en mai 1943.","Le programme du CNR inspire les réformes de la Libération (Sécurité sociale)."],
+["La France occupée","Qu'était le STO ?",["Le Service du travail obligatoire en Allemagne","Une armée de résistants","Un camp d'extermination","Un parti politique"],"Créé en 1943, il envoie des jeunes Français travailler en Allemagne ; beaucoup fuient dans les maquis.","Le STO a paradoxalement renforcé la Résistance."],
+["Décolonisation","En quelle année l'Algérie devient-elle indépendante ?",["1962","1954","1945","1958"],"La guerre d'Algérie (1954-1962) se termine par les accords d'Évian et l'indépendance en juillet 1962.","1954 : début de la guerre d'Algérie et défaite française de Diên Biên Phu en Indochine."],
+["Décolonisation","Quel leader conduit l'Inde à l'indépendance par la non-violence ?",["Gandhi","Mandela","Hô Chi Minh","Bourguiba"],"Gandhi prône la désobéissance civile non violente ; l'Inde devient indépendante en 1947.","Deux voies vers l'indépendance : négociée (Inde) ou par la guerre (Algérie, Indochine)."],
+["Guerre froide","Quelles sont les deux superpuissances de la guerre froide ?",["Les États-Unis et l'URSS","La France et l'Allemagne","La Chine et le Japon","Le Royaume-Uni et l'URSS"],"De 1947 à 1991, deux blocs s'opposent : l'un capitaliste et démocratique, l'autre communiste.","Guerre « froide » : pas d'affrontement direct entre les deux Grands, à cause de la menace nucléaire."],
+["Guerre froide","En quelle année le mur de Berlin est-il construit ?",["1961","1945","1989","1953"],"Construit en août 1961 pour empêcher les Allemands de l'Est de fuir, il tombe en novembre 1989.","Berlin, symbole de la guerre froide : blocus 1948-1949, mur 1961, chute 1989."],
+["Guerre froide","Sur quoi porte la crise de Cuba en 1962 ?",["L'installation de missiles soviétiques à Cuba","La construction du mur de Berlin","La guerre de Corée","La chute de l'URSS"],"En octobre 1962, le monde frôle la guerre nucléaire ; l'URSS retire finalement ses missiles.","Après la crise : création du « téléphone rouge » et début de la détente."],
+["Géographie : espaces de faible densité","Qu'est-ce qu'un espace de faible densité ?",["Un espace peu peuplé (moins de 30 hab./km² environ)","Un espace sans aucun habitant","Une grande ville","Une zone industrielle"],"Ce sont surtout des espaces ruraux, de montagne ou isolés (diagonale des faibles densités, intérieur de la Guyane).","Ils ne sont pas vides : agriculture, tourisme, néoruraux, espaces protégés."],
+["Géographie : aménager le territoire","Qui aménage principalement le territoire français ?",["L'État, l'Union européenne et les collectivités territoriales","Uniquement les entreprises","Uniquement les habitants","Les pays voisins"],"Aménager, c'est organiser le territoire pour réduire les inégalités : transports, services, numérique.","Exemples à citer : lignes à grande vitesse, fibre optique, maisons France Services."],
+["Géographie : aménager le territoire","Qu'est-ce qu'une LGV ?",["Une ligne ferroviaire à grande vitesse","Une zone agricole","Un parc naturel","Un aéroport"],"Les LGV rapprochent les métropoles mais peuvent créer un « effet tunnel » pour les espaces traversés sans gare.","Pense aux avantages ET aux limites d'un aménagement."],
+["EMC","À partir de quel âge peut-on voter en France ?",["18 ans","16 ans","21 ans","15 ans"],"Depuis 1974, la majorité est fixée à 18 ans.","Il faut être inscrit sur les listes électorales (inscription automatique à 18 ans après le recensement)."],
+["EMC","Quand les femmes votent-elles pour la première fois en France ?",["En 1945","En 1789","En 1918","En 1968"],"Le droit de vote leur est accordé en avril 1944 ; elles votent pour la première fois en 1945.","Repère clé pour l'histoire de l'égalité dans la République."]
+],
+pc:[
+["Forces et interactions","Comment représente-t-on une force ?",["Par une flèche : point d'application, direction, sens et valeur","Par un point","Par un cercle","Par un nombre seulement"],"Une force est modélisée par un segment fléché avec 4 caractéristiques.","Unité de la force : le newton (N), mesurée avec un dynamomètre."],
+["Forces et interactions","Quelle est l'unité d'une force ?",["Le newton (N)","Le kilogramme (kg)","Le joule (J)","Le watt (W)"],"La force se mesure en newtons avec un dynamomètre.","Ne confonds pas poids (N) et masse (kg)."],
+["Forces et interactions","Quelle est la différence entre la masse et le poids ?",["La masse (kg) ne dépend pas du lieu ; le poids (N) dépend de l'astre","C'est la même chose","Le poids ne change jamais","La masse diminue sur la Lune"],"Sur la Lune, la masse d'un astronaute ne change pas, mais son poids est environ 6 fois plus faible.","Masse = quantité de matière. Poids = force d'attraction exercée par l'astre."],
+["Forces et interactions","Quelle est la formule du poids ?",["P = m × g","P = m ÷ g","P = g ÷ m","P = m + g"],"P en newtons, m en kilogrammes, g ≈ 9,8 N/kg sur Terre.","Vérifie les unités : N = kg × N/kg."],
+["Forces et interactions","Quel est le poids sur Terre d'un objet de 50 kg ? (g = 10 N/kg)",["500 N","50 N","5 N","5 000 N"],"P = m × g = 50 × 10 = 500 N.","Un poids s'exprime toujours en newtons, jamais en kilogrammes."],
+["Forces et interactions","Laquelle de ces actions s'exerce à distance ?",["L'attraction gravitationnelle","La poussée d'une main","Le frottement d'un pneu","La tension d'une corde"],"La gravitation agit sans contact, comme les forces magnétique et électrique.","Action de contact ou action à distance : précise-le toujours dans un diagramme objets-interactions."],
+["Forces et interactions","Quand la force de gravitation entre deux objets augmente-t-elle ?",["Quand leurs masses augmentent ou qu'ils se rapprochent","Quand ils s'éloignent","Quand leurs masses diminuent","Jamais, elle est constante"],"Elle dépend des masses et diminue fortement quand la distance augmente.","C'est elle qui maintient la Lune en orbite autour de la Terre."],
+["Énergie","Quelle est l'unité de l'énergie ?",["Le joule (J)","Le watt (W)","Le newton (N)","Le volt (V)"],"L'énergie se mesure en joules ; pour l'électricité, on utilise aussi le kilowattheure (kWh).","Puissance en watts, énergie en joules ou en kWh."],
+["Énergie","Quelle est la formule de l'énergie cinétique ?",["Ec = ½ × m × v²","Ec = m × v","Ec = m × g","Ec = ½ × m × v"],"Ec en joules, m en kg, v en m/s.","La vitesse est au carré : rouler 2 fois plus vite multiplie l'énergie cinétique par 4 (distance de freinage !)."],
+["Énergie","Pendant une chute, en quoi l'énergie de position se transforme-t-elle ?",["En énergie cinétique","En énergie chimique","En énergie nucléaire","En énergie lumineuse"],"L'objet perd de l'altitude et gagne de la vitesse.","Énergie mécanique = énergie cinétique + énergie de position."],
+["Énergie","Dans une centrale électrique, l'alternateur convertit l'énergie mécanique en…",["énergie électrique","énergie chimique","énergie nucléaire","énergie musculaire"],"La turbine fait tourner l'alternateur qui produit l'électricité.","Fais un diagramme : réservoir → convertisseur → formes d'énergie."],
+["Énergie","Laquelle de ces sources d'énergie est renouvelable ?",["Le vent","L'uranium","Le pétrole","Le gaz naturel"],"Le vent se renouvelle en permanence ; les autres sont des stocks limités.","Renouvelable = se reconstitue rapidement à l'échelle humaine."]
+],
+svt:[
+["Système immunitaire","Que regroupent les micro-organismes pathogènes ?",["Des bactéries et des virus (et certains champignons)","Uniquement des virus","Les globules blancs","Les anticorps"],"Ils peuvent provoquer des maladies : ils sont dits pathogènes.","Beaucoup de micro-organismes sont utiles, comme ceux de notre microbiote intestinal."],
+["Système immunitaire","Qu'est-ce que la phagocytose ?",["L'ingestion et la destruction de micro-organismes par certains globules blancs","La fabrication d'anticorps","La multiplication des bactéries","Une vaccination"],"Les phagocytes englobent et digèrent les intrus : réaction rapide et non spécifique.","Réaction rapide (phagocytose, inflammation), puis réaction plus lente et ciblée (lymphocytes)."],
+["Système immunitaire","Quelles cellules produisent les anticorps ?",["Les lymphocytes B","Les globules rouges","Les phagocytes","Les plaquettes"],"Les lymphocytes B produisent des anticorps spécifiques d'un antigène.","Les lymphocytes T, eux, détruisent les cellules infectées."],
+["Système immunitaire","Qu'est-ce qui caractérise un anticorps ?",["Il est spécifique : il reconnaît un seul type d'antigène","Il agit contre tous les microbes","C'est un médicament","C'est un virus atténué"],"Chaque anticorps se fixe sur un antigène précis, comme une clé dans sa serrure.","Anticorps + antigène = complexe immun, ensuite éliminé par phagocytose."],
+["Système immunitaire","Comment agit un vaccin ?",["Il fait produire des cellules mémoire pour réagir vite lors d'une vraie infection","Il tue directement les virus","Il remplace les globules blancs","C'est un antibiotique"],"Il contient un microbe atténué ou tué, ou un morceau de celui-ci : l'organisme apprend à le reconnaître.","Vaccin = préventif, effet durable. Sérum = anticorps déjà prêts, effet immédiat mais court."],
+["Système immunitaire","Contre quoi les antibiotiques sont-ils efficaces ?",["Les bactéries","Les virus","Tous les micro-organismes","Les allergies"],"Les antibiotiques n'agissent pas sur les virus (grippe, rhume…).","Leur usage excessif fait apparaître des bactéries résistantes."],
+["Système immunitaire","À quoi sert le lavage des mains ?",["À empêcher la contamination par les micro-organismes","À fabriquer des anticorps","À soigner une infection déclarée","À renforcer les os"],"C'est une mesure d'hygiène qui limite l'entrée des microbes dans l'organisme.","Asepsie = éviter les microbes ; antisepsie = les détruire (désinfecter une plaie)."],
+["Système nerveux","Quel organe traite les informations et commande les mouvements ?",["Le cerveau (et les centres nerveux)","Le cœur","Les muscles","Les poumons"],"Organe des sens → nerf sensitif → cerveau → nerf moteur → muscle.","Le message nerveux circule sous forme électrique le long des neurones."],
+["Système nerveux","Quelle substance augmente le temps de réaction en perturbant le système nerveux ?",["L'alcool","L'eau","Les vitamines","Le sommeil"],"L'alcool et les drogues perturbent la communication entre les neurones.","Le manque de sommeil réduit aussi l'attention et la mémorisation."],
+["Effort physique","Pourquoi la fréquence cardiaque augmente-t-elle pendant un effort ?",["Pour apporter plus de dioxygène et de glucose aux muscles","Pour refroidir le corps","Pour digérer plus vite","Elle n'augmente pas"],"Les muscles consomment plus : le cœur et la respiration accélèrent pour les approvisionner.","Muscles : dioxygène + glucose → énergie + dioxyde de carbone."],
+["Nutrition","Où les nutriments passent-ils dans le sang ?",["Au niveau de l'intestin grêle","Dans l'estomac uniquement","Dans le gros intestin","Dans la bouche"],"Les villosités de l'intestin grêle offrent une immense surface d'échange : c'est l'absorption.","Digestion = transformation des aliments en nutriments ; absorption = passage dans le sang."],
+["Nutrition","Que font les enzymes digestives ?",["Elles découpent les aliments en nutriments","Ce sont des bactéries","Ce sont des vitamines","Elles font grandir"],"Ex. l'amylase de la salive transforme l'amidon en sucres plus simples.","Digestion mécanique (dents, estomac) + chimique (enzymes)."]
+],
+tech:[
+["Conception","Qu'est-ce qu'un croquis ?",["Un dessin à main levée pour exprimer rapidement une idée","Un plan coté précis","Un programme","Une photo"],"Le croquis sert à chercher et partager des idées avant de modéliser.","Croquis → schéma → modélisation 3D (CAO) → prototype."],
+["Conception","Que signifie CAO ?",["Conception assistée par ordinateur","Calcul automatique d'objets","Contrôle d'accès ouvert","Carte d'analyse obligatoire"],"La CAO permet de modéliser un objet en 3D sur ordinateur.","Le modèle 3D peut ensuite servir à imprimer un prototype."],
+["Conception","Qu'est-ce qu'un prototype ?",["Un premier exemplaire pour tester l'objet avant de le fabriquer en série","L'objet final vendu en magasin","La notice","Une publicité"],"Il permet de vérifier que l'objet respecte le cahier des charges.","Tests → améliorations → nouveau prototype."],
+["Conception","Comment fonctionne une imprimante 3D ?",["Elle dépose de la matière couche par couche","Elle découpe un bloc de matière","Elle moule du métal","Elle plie des feuilles"],"C'est de la fabrication additive.","Découpe ou usinage = fabrication soustractive."],
+["Énergie","Quelle grandeur indique la quantité d'énergie consommée chaque seconde par un appareil ?",["La puissance (en watts)","La tension","La masse","La fréquence"],"Plus la puissance est élevée, plus l'appareil consomme d'énergie à chaque instant.","E = P × t."],
+["Énergie","À quoi sert la batterie d'un téléphone ?",["À stocker l'énergie","À convertir la lumière en son","À transmettre un mouvement","À mesurer la température"],"Elle stocke l'énergie sous forme chimique et la restitue sous forme électrique.","Fonction « alimenter » de la chaîne d'énergie."],
+["Énergie","Que convertit un panneau solaire photovoltaïque ?",["L'énergie lumineuse en énergie électrique","L'énergie électrique en lumière","La chaleur en mouvement","Le vent en électricité"],"Les cellules photovoltaïques produisent un courant quand elles sont éclairées.","Un panneau solaire thermique, lui, chauffe de l'eau."],
+["Objets connectés","Que peut faire un objet connecté ?",["Échanger des données via un réseau (Wi-Fi, Bluetooth…)","Fonctionner sans énergie","Fonctionner sans programme","Penser seul"],"Montre, thermostat, enceinte : ils communiquent avec d'autres appareils ou avec Internet.","Pense aux données personnelles qu'ils collectent."],
+["Objets connectés","Pour quoi le Bluetooth est-il adapté ?",["Une communication sans fil à courte portée","Une liaison entre continents","La télévision par satellite","Le transport d'électricité"],"Portée de quelques mètres : écouteurs, montres, enceintes.","Wi-Fi : portée de la maison ; 4G/5G : réseau mobile."],
+["Programmation","À quoi sert un événement comme « quand le bouton A est pressé » ?",["À déclencher une suite d'instructions","À créer une variable","À couper l'électricité","À mesurer une distance"],"En programmation événementielle, un script s'exécute quand un événement se produit.","Un objet programmé réagit à des événements : bouton, capteur, message reçu."]
+]
+};
+
+// 3e trimestre
+const B3={
+maths:[
+["Volumes","Quel est le volume d'un cylindre de rayon 3 cm et de hauteur 10 cm ?",["90π cm³ (≈ 283 cm³)","30π cm³","60π cm³","9π cm³"],"V = π × r² × h = π × 9 × 10 = 90π ≈ 282,7 cm³.","Cylindre et prisme : aire de la base × hauteur."],
+["Volumes","Quelle est la formule du volume d'un cône ou d'une pyramide ?",["(aire de la base × hauteur) ÷ 3","aire de la base × hauteur","(aire de la base × hauteur) ÷ 2","4/3 × π × r³"],"Un solide « pointu » a un volume égal au tiers du cylindre ou du prisme de même base et même hauteur.","Pointu → ÷ 3."],
+["Volumes","Quelle est la formule du volume d'une boule de rayon r ?",["4/3 × π × r³","4 × π × r²","π × r² × h","2 × π × r"],"V = 4/3 π r³. (4πr², c'est l'aire de la sphère.)","r³ pour un volume, r² pour une aire, r pour une longueur."],
+["Volumes","À quoi correspond 1 litre ?",["1 dm³","1 cm³","1 m³","10 cm³"],"1 L = 1 dm³ = 1 000 cm³, et 1 m³ = 1 000 L.","Retiens : 1 dm³ = 1 L et 1 cm³ = 1 mL."],
+["Géométrie dans l'espace","Quelle est la section d'une sphère par un plan ?",["Un cercle","Un carré","Un triangle","Un rectangle"],"Quel que soit le plan qui la coupe, la section d'une sphère est un cercle (ou un point si le plan la touche juste).","Cylindre coupé parallèlement à la base : un disque ; parallèlement à l'axe : un rectangle."],
+["Géométrie dans l'espace","Sur le globe terrestre, à partir de quoi mesure-t-on la latitude ?",["L'équateur","Le méridien de Greenwich","Le pôle Nord","Paris"],"La latitude va de 0° (équateur) à 90° Nord ou Sud. La longitude se mesure à partir du méridien de Greenwich.","Latitude : Nord/Sud. Longitude : Est/Ouest."],
+["Géométrie dans l'espace","Que donne la section d'un pavé droit par un plan parallèle à une face ?",["Un rectangle identique à cette face","Un triangle","Un cercle","Un trapèze"],"Un plan parallèle à une face coupe le pavé selon un rectangle de mêmes dimensions.","Imagine une plaquette de beurre coupée bien droit."],
+["Proportionnalité et pourcentages","Un article à 80 € est soldé à −25 %. Quel est son nouveau prix ?",["60 €","55 €","20 €","75 €"],"Baisser de 25 %, c'est multiplier par 0,75 : 80 × 0,75 = 60 €.","Hausse de t % : × (1 + t/100). Baisse de t % : × (1 − t/100)."],
+["Proportionnalité et pourcentages","Un prix augmente de 10 % puis baisse de 10 %. Le prix final est…",["plus bas que le prix de départ","égal au prix de départ","plus haut que le prix de départ","impossible à déterminer"],"× 1,1 puis × 0,9 = × 0,99 : le prix final est 1 % plus bas.","Les pourcentages successifs se multiplient, ils ne s'additionnent pas."],
+["Proportionnalité et pourcentages","Un train parcourt 240 km en 1 h 30. Quelle est sa vitesse moyenne ?",["160 km/h","180 km/h","240 km/h","185 km/h"],"1 h 30 = 1,5 h, donc v = 240 ÷ 1,5 = 160 km/h.","Piège : 1 h 30 vaut 1,5 h et non 1,3 h."],
+["Proportionnalité et pourcentages","Sur une carte à l'échelle 1/25 000, que représentent 4 cm ?",["1 km","100 m","10 km","25 km"],"4 × 25 000 = 100 000 cm = 1 000 m = 1 km.","1 cm sur la carte = 25 000 cm dans la réalité. Convertis à la fin."],
+["Agrandissement et réduction","On réduit un solide à l'échelle 1/2. Par combien son volume est-il multiplié ?",["1/8","1/2","1/4","2"],"Volumes × k³ = (1/2)³ = 1/8.","Longueurs × k, aires × k², volumes × k³."],
+["Algorithmique","Scratch : « mettre x à 3 », puis « répéter 2 fois : ajouter 4 à x ». Que vaut x à la fin ?",["11","7","12","3"],"3 + 4 + 4 = 11.","Suis le programme pas à pas en notant la valeur de la variable à chaque étape."],
+["Algorithmique","Programme : choisir un nombre, ajouter 3, multiplier par 2. Avec 5 au départ, on obtient…",["16","13","11","10"],"(5 + 3) × 2 = 16.","Respecte l'ordre des étapes : l'addition se fait ici avant la multiplication."],
+["Algorithmique","Programme : choisir x, multiplier par 2, ajouter 6, diviser par 2, soustraire x. Le résultat est toujours…",["3","x","6","0"],"(2x + 6) ÷ 2 − x = x + 3 − x = 3.","Pour prouver qu'un résultat ne dépend pas du nombre choisi, remplace-le par x et réduis l'expression."]
+],
+fr:[
+["Agir dans la cité","Qui publie « J'accuse… ! » en 1898 pour défendre le capitaine Dreyfus ?",["Émile Zola","Victor Hugo","Albert Camus","Jules Verne"],"Zola publie une lettre ouverte au président de la République dans le journal L'Aurore.","Un écrivain engagé met sa plume au service d'une cause."],
+["Agir dans la cité","Quel poète de la Résistance a écrit « Liberté » (« Sur mes cahiers d'écolier… ») ?",["Paul Éluard","Charles Baudelaire","Jean de La Fontaine","Arthur Rimbaud"],"Écrit en 1942, le poème est parachuté par l'aviation britannique sur la France occupée.","Autres poètes résistants : Aragon, Desnos, Char."],
+["Agir dans la cité","Qu'est-ce qu'un texte engagé ?",["Un texte où l'auteur prend position pour défendre une cause","Un texte purement imaginaire","Un texte sans opinion","Un mode d'emploi"],"L'auteur s'implique pour dénoncer une injustice ou défendre des valeurs.","Pour l'analyser : quelle cause ? quels procédés (ironie, émotion, registre polémique) ?"],
+["Agir dans la cité","Quel registre exprime une attaque violente contre un adversaire ?",["Le registre polémique","Le registre lyrique","Le registre comique","Le registre fantastique"],"Du grec polemos (la guerre) : il combat une idée ou une personne avec force.","Lyrique : sentiments personnels. Pathétique : émouvoir. Polémique : attaquer."],
+["Progrès et rêves scientifiques","Quel auteur du XIXe siècle a écrit Vingt mille lieues sous les mers ?",["Jules Verne","Victor Hugo","Émile Zola","Guy de Maupassant"],"Jules Verne a imaginé de nombreuses inventions avant leur réalisation (sous-marin, voyage vers la Lune).","Œuvres à citer : De la Terre à la Lune, Vingt mille lieues sous les mers."],
+["Progrès et rêves scientifiques","Qu'est-ce qu'une dystopie ?",["Un récit qui décrit une société future inquiétante","Une société idéale","Un poème sur la nature","Une autobiographie"],"Ex. 1984 d'Orwell : la société « parfaite » cache une oppression totale.","Utopie = société idéale. Dystopie = société cauchemardesque."],
+["Progrès et rêves scientifiques","Quel roman de Mary Shelley montre un savant dépassé par sa créature ?",["Frankenstein","Dracula","Le Horla","Le Petit Prince"],"Frankenstein (1818) interroge les limites de la science.","Thème clé : les dangers d'un progrès scientifique sans conscience."],
+["Lexique","Que signifie le préfixe « anti- » ?",["Contre","Avant","Après","Deux fois"],"Antivirus, antigel : « contre ». À ne pas confondre avec « anté- » (avant), comme dans antérieur.","Préfixes et suffixes aident à deviner le sens d'un mot inconnu le jour de l'examen."],
+["Lexique","Comment appelle-t-on un mot de sens contraire à un autre ?",["Un antonyme","Un synonyme","Un homonyme","Un paronyme"],"Grand et petit sont des antonymes.","Paronymes : mots presque identiques à l'oreille (éruption / irruption)."],
+["Lexique","Quel mot appartient à la même famille que « terre » ?",["atterrir","terrible","terminer","tertiaire"],"Atterrir contient le radical terr- avec le sens de terre. Terrible vient de terreur.","Une famille de mots partage un même radical ET un lien de sens."],
+["Grammaire","Dans « Partir est difficile », quelle est la fonction de « partir » ?",["Sujet","COD","Attribut du sujet","Complément circonstanciel"],"« Qu'est-ce qui est difficile ? » Partir : c'est le sujet du verbe être.","Un verbe à l'infinitif peut être sujet, COD, complément…"],
+["Grammaire","« Bien qu'il pleuve, nous sortons. » Que exprime la subordonnée ?",["La concession (une opposition)","La cause","Le but","La conséquence"],"« Bien que » marque une opposition : malgré la pluie, on sort. Il est suivi du subjonctif.","Concession : bien que, quoique, même si."],
+["Orthographe","Quelle phrase est correctement écrite ?",["Quoi qu'il dise, je resterai.","Quoiqu'il dise, je resterai.","Quoi qu'il dit, je resterai.","Quoiqu'il dit, je resterai."],"« Quoi que » en deux mots signifie « quelle que soit la chose que » et appelle le subjonctif.","Remplace par « bien que » : si le sens tient, on écrit « quoique » en un mot."]
+],
+hg:[
+["Construction européenne","Quel traité crée la CEE en 1957 ?",["Le traité de Rome","Le traité de Maastricht","Le traité de Versailles","Le traité de Lisbonne"],"Six pays (France, RFA, Italie, Belgique, Pays-Bas, Luxembourg) créent la Communauté économique européenne.","1951 CECA, 1957 traité de Rome, 1992 Maastricht, 2002 euro en circulation."],
+["Construction européenne","Que crée le traité de Maastricht (1992) ?",["L'Union européenne","La CECA","L'OTAN","L'ONU"],"Il crée l'UE, la citoyenneté européenne et prévoit la monnaie unique.","Les pièces et billets en euros circulent depuis 2002."],
+["Construction européenne","Combien d'États membres compte l'Union européenne ?",["27","28","15","6"],"Depuis le départ du Royaume-Uni (Brexit, 2020), l'UE compte 27 États.","Brexit = sortie du Royaume-Uni de l'UE."],
+["Le monde après 1989","Quand l'URSS disparaît-elle ?",["En décembre 1991","En 1989","En 1945","En 2001"],"Après la chute du mur de Berlin, l'URSS éclate en décembre 1991 : la guerre froide est terminée.","1989 chute du mur, 1990 réunification allemande, 1991 fin de l'URSS."],
+["Le monde après 1989","Quels attentats frappent les États-Unis en 2001 ?",["Les attentats du 11 septembre","Les attentats de Madrid","La crise de Cuba","L'attaque de Pearl Harbor"],"Le 11 septembre 2001, Al-Qaïda frappe New York et Washington : près de 3 000 morts.","Ces attentats ouvrent une période de guerres en Afghanistan (2001) et en Irak (2003)."],
+["Refonder la République","Quelle grande réforme est créée à la Libération, en 1945 ?",["La Sécurité sociale","Le droit de grève","L'école obligatoire","L'euro"],"Inspirée du programme du CNR, elle protège contre la maladie, les accidents du travail et la vieillesse.","Autres réformes : vote des femmes, nationalisations."],
+["La Ve République","Depuis 1962, comment le président de la République est-il élu ?",["Au suffrage universel direct","Par les députés","Par le Sénat","Par un collège d'élus seulement"],"La réforme de 1962, approuvée par référendum, permet aux citoyens d'élire directement le président.","Mandat de 5 ans (quinquennat) depuis 2000 ; 7 ans auparavant."],
+["La Ve République","Qui vote les lois en France ?",["Le Parlement (Assemblée nationale et Sénat)","Le président seul","Le Conseil constitutionnel","Les préfets"],"Le pouvoir législatif appartient au Parlement ; le gouvernement fait appliquer les lois.","Séparation des pouvoirs : législatif, exécutif, judiciaire."],
+["Société française","Que permet la loi Veil de 1975 ?",["L'interruption volontaire de grossesse (IVG)","Le droit de vote des femmes","Le mariage pour tous","La majorité à 18 ans"],"Simone Veil, ministre de la Santé, fait adopter la loi qui dépénalise l'IVG.","Repères : 1944 vote des femmes, 1974 majorité à 18 ans, 1975 loi Veil."],
+["Géographie : France et UE","Qu'est-ce que l'espace Schengen ?",["Un espace de libre circulation sans contrôle systématique aux frontières intérieures","Les pays qui utilisent l'euro","L'OTAN","Une zone agricole européenne"],"Les accords de Schengen suppriment les contrôles systématiques entre pays membres.","Zone euro et espace Schengen ne regroupent pas exactement les mêmes pays."],
+["Géographie : la France dans le monde","Pourquoi la France possède-t-elle l'une des plus grandes ZEE du monde ?",["Grâce à ses territoires ultramarins dans tous les océans","Grâce à la taille de la métropole","Grâce à ses fleuves","Grâce à la Méditerranée"],"La ZEE s'étend jusqu'à 200 milles marins des côtes : les outre-mer (Polynésie, Nouvelle-Calédonie…) la rendent immense.","Les outre-mer donnent à la France une présence mondiale."],
+["Géographie : la France dans le monde","Quel territoire ultramarin accueille le centre spatial de Kourou ?",["La Guyane","La Réunion","La Martinique","Mayotte"],"Proche de l'équateur, Kourou est idéal pour lancer les fusées Ariane.","Exemple parfait pour illustrer les atouts des outre-mer."],
+["EMC","À quoi sert la Journée défense et citoyenneté (JDC) ?",["À informer les jeunes sur la défense et sur leurs droits et devoirs","À faire un service militaire d'un an","À voter pour la première fois","À passer le permis de conduire"],"Obligatoire entre 16 et 25 ans, elle remplace le service militaire suspendu en 1997.","Recensement à 16 ans, puis JDC."],
+["EMC","Que garantit la liberté de la presse ?",["Le droit d'informer et de publier, dans le respect de la loi","Le droit de tout publier sans aucune limite","Le contrôle des journaux par l'État","L'interdiction des réseaux sociaux"],"Garantie par la loi de 1881, elle a des limites : diffamation, incitation à la haine…","Esprit critique : vérifier la source et croiser les informations."]
+],
+pc:[
+["Électricité","Quelle est la loi d'Ohm ?",["U = R × I","U = R ÷ I","I = U × R","P = U × I"],"U en volts, R en ohms, I en ampères.","On en déduit R = U ÷ I et I = U ÷ R."],
+["Électricité","Un résistor de 100 Ω est traversé par un courant de 0,05 A. Quelle est la tension à ses bornes ?",["5 V","2 000 V","0,0005 V","100,05 V"],"U = R × I = 100 × 0,05 = 5 V.","Mets l'intensité en ampères : 50 mA = 0,05 A."],
+["Électricité","Avec quel appareil et comment mesure-t-on une intensité ?",["Un ampèremètre branché en série","Un voltmètre branché en série","Un ampèremètre branché en dérivation","Un ohmmètre branché en série"],"L'ampèremètre se branche en série, le voltmètre en dérivation.","Voltmètre « à côté » du dipôle, ampèremètre « dans » le circuit."],
+["Électricité","Dans un circuit en série, l'intensité…",["est la même en tout point","s'additionne","est nulle","dépend de la couleur des fils"],"C'est la loi d'unicité de l'intensité dans un circuit en série.","En dérivation : l'intensité principale est la somme des intensités des branches."],
+["Électricité","Dans un circuit en dérivation, la tension aux bornes de chaque branche…",["est la même","s'additionne","est nulle","double"],"Des dipôles en dérivation ont la même tension à leurs bornes.","Série : les tensions s'additionnent. Dérivation : même tension partout."],
+["Électricité","Quelle est la formule de la puissance électrique ?",["P = U × I","P = U ÷ I","P = R × I","P = E × t"],"P en watts, U en volts, I en ampères.","Les deux formules à connaître : P = U × I et E = P × t."],
+["Électricité","Un radiateur de 2 000 W fonctionne pendant 3 h. Quelle énergie consomme-t-il ?",["6 kWh","6 000 kWh","666 kWh","2 003 Wh"],"E = P × t = 2 kW × 3 h = 6 kWh.","Puissance en kW et durée en h donnent une énergie en kWh."],
+["Électricité","Quel dispositif coupe le courant en cas d'intensité trop forte ?",["Le disjoncteur (ou le fusible)","La prise de terre seule","L'interrupteur","L'ampoule"],"Il ouvre le circuit si l'intensité devient dangereuse (risque d'incendie).","Prise de terre et disjoncteur différentiel protègent contre l'électrocution."],
+["Signaux","Quelle est la vitesse de la lumière dans le vide ?",["Environ 300 000 km/s","340 m/s","300 km/s","3 000 km/h"],"c ≈ 3 × 10⁸ m/s, soit environ 300 000 km/s.","Lumière ≈ 300 000 km/s ; son dans l'air ≈ 340 m/s."],
+["Signaux","Une année-lumière est…",["une distance","une durée","une vitesse","une énergie"],"C'est la distance parcourue par la lumière en un an : environ 9 500 milliards de km.","Piège classique : malgré le mot « année », c'est une distance."],
+["Signaux","Le son peut-il se propager dans le vide ?",["Non, il a besoin d'un milieu matériel","Oui, plus vite que dans l'air","Oui, comme la lumière","Seulement la nuit"],"Le son est une vibration qui se transmet dans la matière (air, eau, solides).","Dans l'espace, aucun son ne se propage, contrairement aux films."],
+["Signaux","On entend le tonnerre 3 s après avoir vu l'éclair. À quelle distance est l'orage ?",["Environ 1 km","Environ 3 km","Environ 100 m","Environ 340 km"],"d = v × t = 340 × 3 = 1 020 m ≈ 1 km. La lumière, elle, arrive presque instantanément.","Règle pratique : 3 secondes ≈ 1 kilomètre."],
+["Signaux","Quelles fréquences l'oreille humaine perçoit-elle ?",["De 20 Hz à 20 000 Hz","De 0 à 20 Hz","De 20 000 à 100 000 Hz","De 1 à 10 Hz"],"En dessous : infrasons. Au-dessus : ultrasons (utilisés en échographie).","Fréquence en hertz (Hz) = nombre de vibrations par seconde."]
+],
+svt:[
+["Géologie","À quelle vitesse les plaques lithosphériques se déplacent-elles ?",["De quelques centimètres par an","De quelques mètres par jour","De plusieurs kilomètres par an","Elles ne bougent pas"],"Environ 1 à 10 cm par an, la vitesse de pousse des ongles. On le mesure par GPS.","Lent à notre échelle, mais énorme sur des millions d'années."],
+["Géologie","Où se produisent la plupart des séismes et des volcans ?",["Aux frontières des plaques","Au centre des plaques","Uniquement près des pôles","Au hasard sur la Terre"],"Les plaques s'écartent, se rapprochent ou coulissent : leurs frontières concentrent l'activité.","Dorsales (écartement), zones de subduction (rapprochement)."],
+["Géologie","Qu'est-ce que la subduction ?",["Le plongement d'une plaque océanique sous une autre plaque","L'écartement de deux plaques","La formation d'un océan","Une éruption volcanique"],"Les zones de subduction ont des volcans explosifs et de forts séismes (Japon, Andes).","Dorsale : création de nouvelle lithosphère océanique."],
+["Géologie","Comment appelle-t-on le point en profondeur où naît un séisme ?",["Le foyer (ou hypocentre)","L'épicentre","Le cratère","La faille"],"L'épicentre est le point en surface situé juste à la verticale du foyer.","Magnitude = énergie libérée ; intensité = dégâts observés."],
+["Climat","Quelle est la principale cause du réchauffement climatique actuel ?",["Les gaz à effet de serre émis par les activités humaines","Les volcans","Le rapprochement du Soleil","La rotation de la Terre"],"Combustibles fossiles, déforestation, élevage : la concentration de CO₂ dans l'atmosphère augmente.","Effet de serre naturel = vital. Effet de serre renforcé par l'Homme = réchauffement."],
+["Climat","Quelle est la différence entre météo et climat ?",["La météo décrit le temps sur quelques jours, le climat des moyennes sur au moins 30 ans","C'est la même chose","Le climat change chaque jour","La météo s'étudie sur des siècles"],"Une journée froide ne contredit donc pas le réchauffement climatique.","Climat = statistiques sur 30 ans minimum."],
+["Climat","Laquelle de ces actions réduit les émissions de CO₂ ?",["Prendre les transports en commun ou le vélo","Laisser les appareils en veille","Prendre l'avion pour de courts trajets","Déboiser"],"Les transports sont l'un des premiers postes d'émissions en France.","Atténuation (réduire les émissions) et adaptation (s'adapter aux changements)."],
+["Écosystèmes","Dans une chaîne alimentaire, que signifie la flèche ?",["« est mangé par »","« mange »","« vit avec »","« fuit »"],"Herbe → lapin → renard : la flèche suit le chemin de la matière et de l'énergie.","Une chaîne alimentaire commence toujours par un végétal chlorophyllien (producteur)."],
+["Écosystèmes","Grâce à quoi les végétaux chlorophylliens fabriquent-ils leur matière ?",["La photosynthèse (lumière, CO₂, eau, sels minéraux)","La digestion","La fermentation","Les champignons"],"Ce sont des producteurs primaires ; ils rejettent du dioxygène.","Photosynthèse : CO₂ + eau + lumière → matière organique + dioxygène."],
+["Écosystèmes","Comment appelle-t-on une espèce introduite par l'Homme qui prolifère et menace les espèces locales ?",["Une espèce invasive","Une espèce endémique","Une espèce fossile","Une espèce domestique"],"Ex. le frelon asiatique : il perturbe les écosystèmes et menace les abeilles.","Menaces sur la biodiversité : destruction des milieux, pollution, espèces invasives, surexploitation, climat."],
+["Reproduction","À quel moment le corps devient-il capable de se reproduire ?",["À la puberté","À la naissance","À 30 ans","Après 25 ans"],"La puberté, déclenchée par des hormones, commence en général entre 10 et 14 ans.","Garçon : production continue de spermatozoïdes. Fille : cycles d'environ 28 jours."],
+["Reproduction","Quel moyen protège à la fois d'une grossesse et des infections sexuellement transmissibles ?",["Le préservatif","La pilule","Le stérilet","La contraception d'urgence"],"Le préservatif est le seul moyen de contraception qui protège aussi des IST.","La contraception d'urgence n'est pas une méthode régulière."]
+],
+tech:[
+["Évolution des objets","Qu'est-ce que l'obsolescence programmée ?",["Une réduction volontaire de la durée de vie d'un produit","L'amélioration d'un objet","Le recyclage","Un brevet d'invention"],"Cette pratique est interdite en France depuis 2015.","L'indice de réparabilité aide à choisir des objets plus durables."],
+["Évolution des objets","Pourquoi les objets techniques évoluent-ils ?",["Nouveaux besoins, nouvelles technologies, nouveaux matériaux","Uniquement pour changer de couleur","Par hasard","Ils n'évoluent jamais"],"Ex. le téléphone : fixe, puis portable, puis smartphone.","Pour comparer deux générations d'un objet : fonctions, matériaux, énergie, prix."],
+["Développement durable","Quels sont les trois piliers du développement durable ?",["Environnemental, social et économique","Politique, militaire et culturel","Rapide, pas cher et beau","L'eau, l'air et la terre"],"Un projet durable doit être à la fois viable, vivable et équitable.","Pour un objet : impact écologique, conditions de fabrication, coût."],
+["Développement durable","Que signifie recycler un matériau ?",["Le transformer pour fabriquer un nouveau produit","Le jeter dans la nature","Le brûler","Le stocker"],"Ex. bouteilles en plastique transformées en fibres polaires ; l'aluminium est recyclable à l'infini.","Réduire, réutiliser, recycler : dans cet ordre de priorité."],
+["Matériaux","Comment dit-on d'un matériau qui laisse passer le courant électrique ?",["Conducteur","Isolant","Recyclable","Transparent"],"Les métaux comme le cuivre sont conducteurs ; les plastiques sont isolants.","Dans un câble : cuivre au centre (conducteur), plastique autour (isolant)."],
+["Matériaux","Qu'est-ce qu'un matériau composite ?",["L'assemblage d'au moins deux matériaux pour combiner leurs qualités","Un métal pur","Un plastique recyclé","Un matériau naturel brut"],"Ex. fibre de carbone, béton armé : légers et résistants.","Utilisés en aéronautique et dans le sport (cadres de vélo, raquettes)."],
+["Réseaux et données","À quoi sert un serveur informatique ?",["À stocker et fournir des données ou des services à d'autres ordinateurs","À imprimer","À afficher des images","À refroidir l'ordinateur"],"Les sites web et le « cloud » sont hébergés sur des serveurs, dans des centres de données.","Le numérique consomme beaucoup d'énergie (data centers, réseaux)."],
+["Réseaux et données","Qu'est-ce qu'un mot de passe robuste ?",["Un mot de passe long, unique, mêlant lettres, chiffres et symboles","Sa date de naissance","Le même partout","« 123456 »"],"Il doit être différent pour chaque site ; un gestionnaire de mots de passe aide beaucoup.","Active la double authentification quand c'est possible."],
+["Programmation","Quand une boucle « répéter jusqu'à ce que… » s'arrête-t-elle ?",["Quand la condition devient vraie","Jamais","Après un seul tour","Au lancement du programme"],"Elle répète les instructions tant que la condition n'est pas remplie.","« Répéter n fois » : nombre de tours connu. « Répéter jusqu'à » : dépend d'une condition."],
+["Programmation","Qu'est-ce qu'un bug ?",["Une erreur dans un programme","Un virus biologique","Un capteur","Un type de câble"],"Déboguer, c'est trouver et corriger les erreurs en testant pas à pas.","Teste ton programme souvent, morceau par morceau."]
+]
+};
+
+const FIG={
+thales:`<svg viewBox="0 0 300 200"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M150 18 L30 182 L270 182 Z"/><path d="M106 78 L194 78" stroke="#3b5bdb" stroke-width="3"/></g><g font-size="17" font-weight="800" fill="currentColor"><text x="143" y="13">A</text><text x="12" y="194">B</text><text x="276" y="194">C</text><text x="84" y="80">M</text><text x="200" y="80">N</text></g><text x="150" y="132" text-anchor="middle" font-size="13" fill="#3b5bdb" font-weight="700">(MN) // (BC)</text></svg>`
+};
+// figure papillon : AB et DC parallèles, droites (AC) et (BD) sécantes en O
+FIG.papillon=`<svg viewBox="0 0 300 200"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M50 30 L250 170"/><path d="M130 30 L170 170"/><path d="M50 30 L130 30" stroke="#0c8599" stroke-width="3"/><path d="M170 170 L250 170" stroke="#0c8599" stroke-width="3"/></g><g font-size="17" font-weight="800" fill="currentColor"><text x="32" y="28">A</text><text x="134" y="26">B</text><text x="158" y="192">D</text><text x="252" y="192">C</text><text x="160" y="104">O</text></g><text x="150" y="60" font-size="13" fill="#0c8599" font-weight="700" text-anchor="middle">(AB) // (CD)</text></svg>`;
+FIG.rect=`<svg viewBox="0 0 300 190"><g fill="none" stroke="currentColor" stroke-width="2.5"><path d="M40 160 L40 30 L250 160 Z"/><path d="M40 142 L58 142 L58 160"/></g><g font-size="15" font-weight="800" fill="currentColor"><text x="0" y="100">6 cm</text><text x="125" y="182">8 cm</text><text x="150" y="86" fill="#3b5bdb">?</text></g></svg>`;
+
+
+
+const ORDER=['maths','fr','hg','pc','svt','tech'];
+const SUF={1:'',2:'_t2',3:'_t3'};
+const TABS=[['t1','1er trimestre'],['t2','2e trimestre'],['t3','3e trimestre'],['examen','Examen']];
+const ALL=[];
+const mk=(k,tri,id,x)=>({id,k,tri,chap:x[0],q:x[1],ch:x[2],e:x[3],t:x[4],fig:x[5]});
+for(const k of ORDER){S[k].q.forEach((x,i)=>ALL.push(mk(k,1,k+'-'+i,x)));B2[k].forEach((x,i)=>ALL.push(mk(k,2,k+'-2-'+i,x)));B3[k].forEach((x,i)=>ALL.push(mk(k,3,k+'-3-'+i,x)))}
+const bank=(k,tri)=>ALL.filter(x=>(k==='all'||x.k===k)&&(!tri||x.tri===tri));
+
+const app=document.getElementById('app');
+const get=(k,d)=>{try{const v=localStorage.getItem('aasq_'+k);return v?JSON.parse(v):d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem('aasq_'+k,JSON.stringify(v))}catch(e){}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const errKey=(k,tri)=>'err_'+k+SUF[tri];
+
+const RANKS=['Apprenti','Curieux','Explorateur','Stratège','Expert','Champion','Légende du Brevet'];
+function lvl(){
+ const xp=get('xp',0), n=Math.floor(xp/1500), r=RANKS[Math.min(n,RANKS.length-1)];
+ document.getElementById('lvl').innerHTML=`<b>Niveau ${n+1} · ${r}</b><div class="bar"><i style="width:${(xp%1500)/15}%"></i></div><small style="opacity:.8">${xp.toLocaleString('fr-FR')} points au total · encore ${1500-xp%1500} pour le niveau suivant</small>`;
+}
+const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z" fill="${on?'#ffc531':'none'}" stroke="${on?'#e0a400':'currentColor'}" stroke-width="1.5" opacity="${on?1:.35}"/></svg>`;
+const nStars=s=>s>=9?3:s>=7?2:s>=5?1:0;
+const stars=n=>`<span class="stars">${star(n>0)+star(n>1)+star(n>2)}</span>`;
+const fmt=s=>Math.floor(s/60)+' min '+String(s%60).padStart(2,'0');
+
+let tab='t1', st=null, timer=null;
+function tabs(){
+ document.getElementById('tabs').innerHTML=TABS.map(([id,l])=>`<a class="tab ${id===tab?'on':''}" href="#${id}">${l}</a>`).join('');
+ document.getElementById('sub').textContent='3e · Brevet 2027 · '+(tab==='examen'?'examen sur toute l\'année':TABS.find(t=>t[0]===tab)[1]);
+}
+
+function home(){
+ clearInterval(timer); st=null; lvl(); tabs();
+ if(tab==='examen'){examHome();return}
+ const tri=+tab[1], suf=SUF[tri];
+ app.innerHTML=`<div class="grid">${ORDER.map(k=>{const s=S[k],qs=bank(k,tri),b=get('best_'+k+suf,null),er=get(errKey(k,tri),[]).length,chaps=[...new Set(qs.map(x=>x.chap))];
+ return `<div class="sub" style="--c:${s.c}"><div class="hd"><div class="ic">${s.ic}</div><div><h2>${s.n}</h2><small>${qs.length} questions dans la banque</small></div></div>
+ <div class="bd"><div class="chips">${chaps.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+ <div class="rec"><span>${b==null?'Pas encore joué':'Record : '+b+'/10'}</span>${stars(b==null?0:nStars(b))}</div>
+ <div class="acts"><button class="play" data-k="${k}">Jouer</button><button class="errb" data-e="${k}" ${er?'':'disabled'}>Mes erreurs (${er})</button></div></div></div>`}).join('')}</div>
+ <p class="note">À chaque partie, 10 questions sont tirées au hasard en priorité parmi celles pas encore vues, en couvrant tous les chapitres. Les questions ratées vont dans « Mes erreurs » jusqu'à ce qu'elles soient réussies. Progression enregistrée sur cet appareil. Chapitres choisis selon la progression la plus courante en 3e : elle peut varier selon le collège.</p>`;
+ window.scrollTo(0,0);
+}
+
+function examHome(){
+ const card=(k,n,c,ic,title,sub,count)=>{const b=get('bestx_'+k,null);
+  return `<div class="sub" style="--c:${c}"><div class="hd"><div class="ic">${ic}</div><div><h2>${title}</h2><small>${sub}</small></div></div>
+  <div class="bd"><div class="chips"><span class="chip">${n} questions</span><span class="chip">3 trimestres</span><span class="chip">${count} questions dans la banque</span></div>
+  <div class="rec"><span>${b==null?'Pas encore passé':'Meilleure note : '+String(b).replace('.',',')+'/20'}</span>${stars(b==null?0:nStars(b/2))}</div>
+  <div class="acts"><button class="play" data-x="${k}">Commencer l'examen</button></div></div></div>`};
+ app.innerHTML=`<div class="exintro"><h2>Conditions d'examen</h2><p>Comme le jour J : <b>aucune correction pendant l'épreuve</b>, un chrono qui tourne, et une note sur 20 à la fin avec la correction complète. Les questions couvrent les cours des 3 trimestres. Les erreurs rejoignent ensuite « Mes erreurs » du trimestre concerné.</p></div>
+ <div class="grid">${card('all',30,'#ff5a4e','★','Brevet blanc','Toutes les matières mélangées',ALL.length)}${ORDER.map(k=>card(k,20,S[k].c,S[k].ic,S[k].n,'Examen sur toute l\'année',bank(k).length)).join('')}</div>`;
+ window.scrollTo(0,0);
+}
+
+function bal(pool,n){
+ const g={};for(const x of shuf(pool))(g[x.tri+x.chap]=g[x.tri+x.chap]||[]).push(x);
+ const out=[];let keys=shuf(Object.keys(g));
+ while(out.length<n&&keys.length){keys=keys.filter(c=>g[c].length);for(const c of keys){if(out.length<n&&g[c].length)out.push(g[c].shift())}}
+ return out;
+}
+
+function build(k,tri,mode){
+ const N=10,pool=bank(k,tri);
+ if(mode==='err'){const ids=get(errKey(k,tri),[]);return shuf(pool.filter(x=>ids.includes(x.id))).slice(0,N)}
+ const sk='seen_'+k+SUF[tri], seen=get(sk,[]);
+ const fresh=pool.filter(x=>!seen.includes(x.id)), old=shuf(pool.filter(x=>seen.includes(x.id)));
+ const out=bal(fresh,N);
+ for(const x of old){if(out.length>=N)break;out.push(x)}
+ let ns=seen.filter(id=>!out.some(x=>x.id===id)).concat(out.map(x=>x.id));
+ ns=ns.slice(-Math.max(0,pool.length-N));put(sk,ns);
+ return shuf(out);
+}
+function buildExam(k){
+ if(k==='all')return shuf(ORDER.flatMap(s=>bal(bank(s),5)));
+ return shuf(bal(bank(k),20));
+}
+
+function start(k,mode){
+ const exam=mode==='exam', tri=exam?0:+tab[1];
+ st={k,tri,mode,qs:exam?buildExam(k):build(k,tri,mode),i:0,score:0,streak:0,best:0,pts:0,res:[],t0:Date.now()};
+ clearInterval(timer);
+ if(exam)timer=setInterval(()=>{const t=document.getElementById('tm');if(t)t.textContent=fmt(Math.floor((Date.now()-st.t0)/1000))},1000);
+ quiz();
+}
+
+const GOOD=['Bravo !','Excellent !','Bien vu !','Parfait !','Yes, c\'est ça !','Trop fort !'];
+const BAD=['Pas tout à fait…','Raté, mais on apprend !','Presque !','Oups !'];
+const KEYS='ABCD';
+const col=x=>x.k?S[x.k].c:'#ff5a4e';
+
+function quiz(){
+ const x=st.qs[st.i];
+ if(!x){end();return}
+ const exam=st.mode==='exam', c=st.k==='all'?'#ff5a4e':S[st.k].c, s=S[x.k];
+ st.cur=shuf(x.ch.map((t,j)=>({t,ok:j===0}))); st.done=false; st.sel=-1;
+ app.innerHTML=`<div class="qz" style="--c:${c}">
+ <div class="qtop"><button class="back" id="quit">← Retour</button><div class="prog"><i style="width:${st.i/st.qs.length*100}%"></i></div>
+ ${exam?`<span class="pill">Examen</span><span class="pill" id="tm">${fmt(Math.floor((Date.now()-st.t0)/1000))}</span>`:`<span class="pill">${st.pts} pts</span><span class="pill ${st.streak>=2?'fire':''}" id="stk">Série ×${st.streak}</span>`}</div>
+ <div class="qcard" id="qc"><div class="qmeta"><span>${s.n} · ${x.chap}${exam?' · T'+x.tri:''}</span><span>${st.i+1} / ${st.qs.length}</span></div>
+ <h2>${x.q}</h2>${x.fig?`<div class="fig">${FIG[x.fig]}</div>`:''}
+ <div class="ch">${st.cur.map((o,j)=>`<button class="opt" data-j="${j}"><span class="k">${KEYS[j]}</span><span>${o.t}</span></button>`).join('')}</div>
+ <div id="fb">${exam?`<button class="next" id="val" disabled>Choisis une réponse</button>`:''}</div></div>
+ <p class="kb">Astuce clavier : touches A B C D (ou 1 2 3 4), puis Entrée pour continuer.</p></div>`;
+ window.scrollTo(0,0);
+}
+
+function record(x,ok,your){
+ const ek=errKey(x.k,x.tri);let err=get(ek,[]);
+ if(ok)err=err.filter(i=>i!==x.id);else if(!err.includes(x.id))err.push(x.id);
+ put(ek,err); st.res.push({x,ok,your});
+}
+
+function choose(j){
+ if(st.mode==='exam'){
+  st.sel=j;document.querySelectorAll('.opt').forEach((b,n)=>b.classList.toggle('sel',n===j));
+  const v=document.getElementById('val');v.disabled=false;v.textContent=st.i===st.qs.length-1?'Terminer l\'examen':'Valider et continuer →';return;
+ }
+ answer(j);
+}
+function validate(){
+ if(st.sel<0)return;
+ const x=st.qs[st.i],o=st.cur[st.sel];
+ if(o.ok){st.score++;st.pts+=100}
+ record(x,o.ok,o.t);st.i++;quiz();
+}
+
+function answer(j){
+ if(st.done)return; st.done=true;
+ const x=st.qs[st.i], c=st.cur[j], ok=c.ok;
+ document.querySelectorAll('.opt').forEach((b,n)=>{b.disabled=true;const cc=st.cur[n];if(cc.ok)b.classList.add('good');else if(n===j)b.classList.add('bad');else b.classList.add('dim')});
+ if(ok){st.streak++;st.best=Math.max(st.best,st.streak);st.score++;const g=100+25*Math.min(st.streak-1,4);st.pts+=g;
+  const p=document.createElement('span');p.className='plus';p.textContent='+'+g;document.getElementById('qc').appendChild(p)}
+ else st.streak=0;
+ record(x,ok,c.t);
+ const sk=document.getElementById('stk');sk.textContent='Série ×'+st.streak;sk.classList.toggle('fire',st.streak>=2);
+ const last=st.i===st.qs.length-1;
+ document.getElementById('fb').innerHTML=`<div class="fb ${ok?'ok':'ko'}"><h3>${ok?pick(GOOD)+(st.streak>=3?' Série de '+st.streak+' !':''):pick(BAD)}</h3>
+ ${ok?'':`<p><b>La bonne réponse :</b> ${x.ch[0]}</p>`}<p>${x.e}</p>${x.t?`<div class="tip"><b>Méthode :</b> ${x.t}</div>`:''}</div>
+ <button class="next" id="next">${last?'Voir mon résultat':'Question suivante →'}</button>`;
+ document.getElementById('next').focus({preventScroll:true});
+}
+
+function rows(res,keyf){
+ const ch={};for(const r of res){const k=keyf(r),c=ch[k]=ch[k]||[0,0];c[1]++;if(r.ok)c[0]++}
+ return Object.entries(ch).map(([c,[a,b]])=>{const p=a/b;return `<div class="row"><span>${c}</span><div class="tr"><i style="width:${p*100}%;background:${p>=.99?'var(--ok)':p>=.5?'#f2a900':'var(--ko)'}"></i></div><span>${a}/${b}</span></div>`}).join('');
+}
+
+function end(){
+ clearInterval(timer);
+ const exam=st.mode==='exam', c=st.k==='all'?'#ff5a4e':S[st.k].c, tot=st.qs.length, sc=st.score, errs=st.res.filter(r=>!r.ok);
+ if(exam){
+  const note=Math.round(sc/tot*40)/2, dur=Math.floor((Date.now()-st.t0)/1000), b=get('bestx_'+st.k,null), rec=b==null||note>b;
+  if(rec)put('bestx_'+st.k,note);
+  st.pts+=note>=18?500:0; put('xp',get('xp',0)+st.pts); lvl();
+  const m=note>=18?['Mention très bien, et avec les félicitations !','Tu es prêt pour le jour J. Bonus de 500 points !']:note>=16?['Mention très bien !','Superbe résultat. Relis les quelques erreurs ci-dessous.']:note>=14?['Mention bien !','Solide. Cible les chapitres en orange ou en rouge.']:note>=12?['Mention assez bien !','La moyenne est largement là. Retravaille tes erreurs par trimestre.']:note>=10?['Admis !','C\'est la moyenne. Les onglets trimestre t\'aideront à consolider.']:['Pas encore la moyenne','Pas de panique : révise les chapitres en rouge dans les onglets trimestre, puis retente.'];
+  app.innerHTML=`<div class="end" style="--c:${c}">
+  <div class="hero"><div class="big">${String(note).replace('.',',')}<small>/20</small></div><div><h2>${m[0]}</h2><p>${m[1]}</p>${stars(nStars(note/2))}</div></div>
+  <div class="stats"><div class="st"><b>${sc}/${tot}</b><span>bonnes réponses</span></div><div class="st"><b>${fmt(dur)}</b><span>durée</span></div><div class="st"><b>${rec?'Record !':String(b).replace('.',',')+'/20'}</b><span>${rec?'meilleure note':'ta meilleure note'}</span></div></div>
+  ${st.k==='all'?`<div class="box"><h3>Par matière</h3>${rows(st.res,r=>S[r.x.k].n)}</div>`:''}
+  <div class="box"><h3>Par trimestre</h3>${rows(st.res,r=>['','1er trimestre','2e trimestre','3e trimestre'][r.x.tri])}</div>
+  ${st.k!=='all'?`<div class="box"><h3>Par chapitre</h3>${rows(st.res,r=>r.x.chap)}</div>`:''}
+  ${errs.length?`<div class="box"><h3>Correction de tes erreurs (${errs.length})</h3>${errs.map(r=>`<div class="er"><div class="q">${r.x.q}</div><div class="y">${r.your}</div><div class="a">✓ ${r.x.ch[0]}</div><div class="t">${r.x.e}</div>${r.x.t?`<div class="t"><b>Méthode :</b> ${r.x.t}</div>`:''}</div>`).join('')}</div>`:''}
+  <div class="btns"><button class="b1" id="againx">Nouvel examen</button><button class="b3" id="quit">Retour aux examens</button></div></div>`;
+  window.scrollTo(0,0); if(note>=18)confetti(); return;
+ }
+ const s=S[st.k], on10=Math.round(sc/tot*10), suf=SUF[st.tri];
+ if(st.mode!=='err'){const b=get('best_'+st.k+suf,null);st.rec=b==null||on10>b;if(st.rec)put('best_'+st.k+suf,on10)}
+ const bonus=sc===tot?300:0; st.pts+=bonus;
+ put('xp',get('xp',0)+st.pts); lvl();
+ const m=sc===tot?['Sans faute !','Score parfait, tu maîtrises ce trimestre. Bonus de 300 points !']:on10>=8?['Très bien !','Encore un petit effort sur les erreurs ci-dessous et c\'est le sans-faute.']:on10>=6?['Bien joué !','Les bases sont là. Relis les méthodes de tes erreurs puis relance une partie.']:on10>=4?['Ça progresse !','Chaque erreur corrigée, c\'est un point de gagné au brevet. Rejoue tes erreurs !']:['On s\'accroche !','Pas grave : lis bien les explications, puis lance « Rejouer mes erreurs ».'];
+ const nErr=get(errKey(st.k,st.tri),[]).length;
+ app.innerHTML=`<div class="end" style="--c:${s.c}">
+ <div class="hero"><div class="big">${sc}<small>/${tot}</small></div><div><h2>${m[0]}</h2><p>${m[1]}</p>${stars(nStars(on10))}</div></div>
+ <div class="stats"><div class="st"><b>${st.pts}</b><span>points gagnés</span></div><div class="st"><b>×${st.best}</b><span>meilleure série</span></div><div class="st"><b>${st.mode==='err'?nErr:(st.rec?'Record !':get('best_'+st.k+suf,0)+'/10')}</b><span>${st.mode==='err'?'erreurs restantes':(st.rec?'nouveau record':'ton record')}</span></div></div>
+ <div class="box"><h3>Par chapitre</h3>${rows(st.res,r=>r.x.chap)}</div>
+ ${errs.length?`<div class="box"><h3>Tes erreurs à retenir</h3>${errs.map(r=>`<div class="er"><div class="q">${r.x.q}</div><div class="y">${r.your}</div><div class="a">✓ ${r.x.ch[0]}</div><div class="t">${r.x.t||r.x.e}</div></div>`).join('')}</div>`:''}
+ <div class="btns"><button class="b1" id="again">Rejouer (nouvelles questions)</button>${nErr?`<button class="b2" id="errs">Rejouer mes erreurs (${nErr})</button>`:''}<button class="b3" id="quit">Changer de matière</button></div></div>`;
+ window.scrollTo(0,0);
+ if(sc===tot)confetti();
+}
+
+function confetti(){
+ const cv=document.getElementById('conf'),c=cv.getContext('2d');
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#ff5a4e','#ffc531','#3b5bdb','#2f9e44','#7048e8','#0c8599'];
+ const ps=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:Math.random()*6,s:4+Math.random()*6,c:pick(cols)}));
+ let f=0;const tick=()=>{c.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.r+=.1;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore()}if(++f<200)requestAnimationFrame(tick);else c.clearRect(0,0,cv.width,cv.height)};tick();
+}
+
+app.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;
+ if(b.dataset.k)start(b.dataset.k,'normal');
+ else if(b.dataset.e)start(b.dataset.e,'err');
+ else if(b.dataset.x)start(b.dataset.x,'exam');
+ else if(b.classList.contains('opt'))choose(+b.dataset.j);
+ else if(b.id==='val')validate();
+ else if(b.id==='next'){st.i++;quiz()}
+ else if(b.id==='quit')home();
+ else if(b.id==='again')start(st.k,'normal');
+ else if(b.id==='errs')start(st.k,'err');
+ else if(b.id==='againx')start(st.k,'exam');
+});
+document.addEventListener('keydown',e=>{
+ if(!st||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toUpperCase();
+ let j='ABCD'.indexOf(k);if(j<0)j='1234'.indexOf(k);
+ if(!st.done&&j>=0&&st.cur&&j<st.cur.length&&document.querySelector('.opt')){choose(j);return}
+ if(e.key!=='Enter')return;
+ if(document.getElementById('val')&&st.sel>=0){e.preventDefault();validate()}
+ else if(st.done&&document.getElementById('next')){e.preventDefault();st.i++;quiz()}
+});
+const route=()=>{const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'t1';home()};
+addEventListener('hashchange',route);
+route();
+
+}
+</script>
+</body>
+</html>
