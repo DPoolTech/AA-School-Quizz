@@ -27,6 +27,10 @@ h1 span{color:var(--gold)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips span{font-size:14px;font-weight:800;padding:3px 11px;border-radius:20px;background:rgba(255,255,255,.14)}
 .go{margin-top:auto;align-self:flex-start;background:var(--gold);color:#132064;font:700 19px Fredoka,sans-serif;padding:10px 22px;border-radius:14px;box-shadow:0 4px 0 #c79400}
+.who{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.18);border-radius:14px;padding:8px 12px;min-height:60px}
+.who .av{width:46px;height:46px;flex:none;border-radius:50%;display:block}.who .av.px{border-radius:4px}
+.who b{font:700 19px Fredoka,sans-serif;display:block;line-height:1.15}.who small{display:block;font-size:14px;opacity:.9}
+.who .flame{color:var(--gold);font-weight:800}
 footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style></head><body>
@@ -38,17 +42,39 @@ footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
 <a class="card" href="quizz-6e.html">
  <img src="images/banniere-6e.webp" alt="Quiz 6e" width="1600" height="260">
  <div class="body"><h2>Quizz 6ème</h2>
+  <div class="who" id="who6" hidden></div>
   <div class="chips"><span>Maths</span><span>Français</span><span>Histoire-Géo-EMC</span><span>Sciences</span><span>Anglais</span></div>
   <span class="go">C'est parti →</span></div>
 </a>
 <a class="card" href="quizz-3e.html">
  <img src="images/banniere-3e.webp" alt="Quiz 3e, préparation au Brevet" width="1600" height="260">
  <div class="body"><h2>Quizz 3ème</h2>
+  <div class="who" id="who3" hidden></div>
   <div class="chips"><span>Maths</span><span>Français</span><span>Histoire-Géo-EMC</span><span>Physique-Chimie</span><span>SVT</span><span>Techno</span></div>
   <span class="go">C'est parti →</span></div>
 </a>
 </div>
 </main>
 <footer>La progression est enregistrée dans le navigateur de chaque appareil (Réglages et sauvegarde pour la transférer). · <a href="outils/ajouter-une-question.html" style="color:inherit">Espace parents : ajouter ou vérifier des questions</a></footer>
+<script src="app/avatar.js"></script>
+<script>
+(function(){
+ const pad=n=>String(n).padStart(2,'0'),ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ const t=ds(new Date()),y=(()=>{const d=new Date();d.setDate(d.getDate()-1);return ds(d)})();
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const R3=['Apprenti','Curieux','Explorateur','Stratège','Expert','Champion','Légende'],R6=['À la surface','Galeries de terre','Roche grise','Filon de cuivre','Grotte de cristaux','Rivière souterraine','Cœur de la montagne'];
+ function fill(id,pre,pix){
+  const el=document.getElementById(id);if(!el)return;
+  const g=(k,d)=>{try{const v=localStorage.getItem(pre+k);return v?JSON.parse(v):d}catch(e){return d}};
+  const c=g('cfg',{}),xp=g('xp',0),df=g('defi',{}),nb=Object.keys(g('badges',{})).length,st=g('stats',{games:0});
+  const n=Math.min(Math.floor(xp/1500),6),serie=(df.day===t||df.day===y)?df.n||0:0;
+  const av=window.AASC_AV?window.AASC_AV.svg(c.av,pix,c.color||(pix?'#3a3530':'#3b5bdb')):'';
+  if(!st.games&&!c.pseudo){el.innerHTML=`${av}<div><b>Pas encore joué ici</b><small>La progression de cet appareil s'affichera ici.</small></div>`}
+  else el.innerHTML=`${av}<div><b>${c.pseudo?esc(c.pseudo):'Joueur'}</b><small>${pix?'Profondeur '+Math.floor(xp/10).toLocaleString('fr-FR')+' m · '+R6[n]:'Niveau '+(n+1)+' · '+R3[n]} · ${nb} trophée${nb>1?'s':''}${serie?` · <span class="flame">série ${serie} j</span>`:''}${df.day===t?' · défi fait ✓':''}</small></div>`;
+  el.hidden=false;
+ }
+ fill('who6','aa6_',true);fill('who3','aasq_',false);
+})();
+</script>
 <script>if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>

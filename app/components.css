@@ -104,3 +104,74 @@ body.facile .fb p,body.facile .tip{font-size:18px;line-height:1.6}
 .mbox .b2{background:var(--acc);color:#fff}
 .mbox .b3{background:var(--card);border:2px solid var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
 .mbox #imp{margin:10px 0}
+
+/* ===== v7 : esthétique ===== */
+/* icônes de matières */
+.sub .ic svg{width:28px;height:28px;color:#fff}
+/* avatar en haut */
+.hello{display:flex!important;align-items:center;gap:8px;padding:3px 12px 3px 3px!important}
+.hello .av{width:34px;height:34px;flex:none;border-radius:50%;display:block}
+.hello .av.px{border-radius:3px}
+/* éditeur d'avatar */
+.aved{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start}
+.avprev .av{width:96px;height:96px;display:block;border-radius:50%;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.avprev .av.px{border-radius:4px;image-rendering:pixelated}
+.avl{margin:6px 0 4px;font-weight:800;font-size:14px}.avl small{font-weight:600;opacity:.7}
+.avrow{display:flex;flex-wrap:wrap;gap:6px}
+.avo{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;font-weight:600!important}
+.avo input{position:absolute;opacity:0;pointer-events:none}
+.avo .av{width:44px;height:44px;border-radius:50%;border:3px solid transparent;display:block}
+.avo .av.px{border-radius:4px}
+.avo small{font-size:11px;max-width:64px;text-align:center;line-height:1.1;opacity:.85}
+.avsw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2);display:block}
+.avo input:checked+.av,.avo input:checked+.avsw{border-color:var(--ink,#111)}
+.avo input:focus-visible+.av,.avo input:focus-visible+.avsw{outline:3px solid var(--acc);outline-offset:2px}
+.avo.lock{cursor:not-allowed}.avo.lock .av{filter:grayscale(1);opacity:.35}
+@media(max-width:480px){.aved{grid-template-columns:1fr}.avprev{justify-self:center}}
+/* carte de progression */
+.journey{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 14px 8px;margin-bottom:14px;color:var(--ink)}
+.jhd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.jhd b{font:700 19px Fredoka,Nunito,sans-serif}.jhd span{font-size:14px;opacity:.85}
+.minemap,.routemap{display:block;width:100%;height:auto}
+.minemap{border-radius:3px;image-rendering:pixelated}
+.routemap text{font-family:Nunito,system-ui,sans-serif}
+/* Défi Papa */
+.duelbar{display:flex;align-items:center;gap:10px;width:100%;margin:-8px 0 20px;padding:10px 16px;background:var(--card);color:var(--ink);border:2px dashed var(--acc);text-align:left;font:inherit}
+.duelbar svg{width:24px;height:24px;flex:none;color:var(--acc)}
+.duelbar:hover{border-style:solid}
+.dlab{display:grid;gap:4px;margin:10px 0;font-weight:800}
+.dlab input{font:16px inherit;font-family:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.duelres{flex-wrap:wrap}
+.vs{display:flex;align-items:center;gap:14px}
+.vs div{display:flex;flex-direction:column;align-items:center}
+.vs small{font-weight:800;opacity:.8}.vs b{font:700 54px Fredoka,sans-serif;line-height:1}
+.vs span{font-weight:800;opacity:.6}
+/* médailles */
+.md{width:46px;height:56px;flex:none}
+.bdg .md{margin-bottom:4px}
+.tiers{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tier{padding:4px 12px;border-radius:20px;font-weight:700;font-size:14px}
+.tier.t0{background:#f3dcc6;color:#6b3a12}.tier.t1{background:#e6ebf0;color:#3b4550}.tier.t2{background:#fff0b3;color:#6b4c00}
+.shelf{margin-bottom:12px;padding-bottom:10px;border-bottom:6px solid rgba(140,90,50,.35);border-radius:0 0 6px 6px}
+.shelf h3{margin:6px 0 8px}
+.newbadge .md{width:52px;height:62px;animation:medalin .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes medalin{from{transform:scale(.2) rotate(-30deg);opacity:0}}
+/* image résultat */
+.rimg{display:block;width:100%;max-width:420px;margin:0 auto 12px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* réactions & transitions */
+.qcard.enter{animation:slidein .28s ease-out}
+.qcard.pop{animation:popok .38s ease-out}
+.qcard.shake{animation:shake .42s}
+@keyframes slidein{from{transform:translateX(28px);opacity:0}}
+@keyframes popok{35%{transform:scale(1.025)}}
+@keyframes shake{15%,55%{transform:translateX(-7px)}35%,75%{transform:translateX(7px)}}
+.flame{display:inline-block;width:14px;height:18px;vertical-align:-3px;margin-right:4px}
+.pill .flame,.pill .torch{transform:scale(calc(.75 + var(--f,0)*.07));transform-origin:50% 90%;transition:transform .25s}
+.pill.fire .flame,.pill.fire .torch{animation:flick .5s infinite alternate}
+@keyframes flick{to{filter:brightness(1.25) drop-shadow(0 0 4px #ffb02e)}}
+.pill.boost{animation:boost .35s}
+@keyframes boost{40%{transform:scale(1.18)}}
+#season{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:5}
+@media (prefers-reduced-motion:reduce){.qcard.enter,.qcard.pop,.qcard.shake,.pill.boost,.newbadge .md,.pill.fire .flame,.pill.fire .torch{animation:none}}
+.journey.pix,.duelbar.pix{border-radius:3px}
+.journey.pix .jhd b{font-family:'Pixelify Sans',Fredoka,sans-serif}
