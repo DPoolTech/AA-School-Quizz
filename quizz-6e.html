@@ -28,6 +28,7 @@ h1,h2,h3,.mark,.play,.next,.btns button,.big,.st b,.tab,.pill{font-family:'Pixel
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="app/components.css">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b2fb0">
 <link rel="apple-touch-icon" href="images/icone-192.png">
@@ -176,7 +177,7 @@ main{padding:28px 0 50px}
 <canvas id="conf"></canvas>
 
 <script>
-window.AASC_THEME={examId:'bilan',examTab:'Grande expédition',sub:'6e · Expédition dans la mine du savoir · ',unit:'pépites',unitWon:'pépites gagnées',bestLabel:'torches max',play:'Creuser !',strip:'blocks',reward:'gem',
+window.AASC_THEME={themeChoice:false,accentVar:'--acc',colors:['#ffb02e','#52c76e','#5ad1ff','#c98bff','#ff6050'],examId:'bilan',examTab:'Grande expédition',sub:'6e · Expédition dans la mine du savoir · ',unit:'pépites',unitWon:'pépites gagnées',bestLabel:'torches max',play:'Creuser !',strip:'blocks',reward:'gem',
  ranks:['À la surface','Galeries de terre','Roche grise','Filon de cuivre','Grotte de cristaux','Rivière souterraine','Cœur de la montagne'],
  lvlText:(xp,n,r)=>`<b>Profondeur ${Math.floor(xp/10).toLocaleString('fr-FR')} m · ${r}</b>`,
  lvlSmall:xp=>`${xp.toLocaleString('fr-FR')} pépites · encore ${1500-xp%1500} pour la couche suivante`,

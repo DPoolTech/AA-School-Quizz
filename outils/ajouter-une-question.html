@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AA School Check · Outil questions</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fc,#10142a);--card:light-dark(#fff,#1a2040);--ink:light-dark(#141a33,#eef0f8);--mute:light-dark(#5b6280,#a6acc8);--line:light-dark(#dde2f0,#2c3560);--blue:#0b2fb0;--gold:#ffc531;--ok:#2b9a48;--ko:#e03131}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:22px 18px}
+header h1{font:700 clamp(26px,4vw,36px)/1.1 Fredoka,sans-serif;margin:0;max-width:960px;margin-inline:auto}
+header p{max-width:960px;margin:4px auto 0;opacity:.85}
+header a{color:#fff;font-weight:800}
+main{max-width:960px;margin:0 auto;padding:20px 18px 50px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button,button,.btn{font:inherit;font-weight:800;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer}
+.tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.main{background:var(--gold);border-color:var(--gold);color:#132064}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.card h2{font:700 22px Fredoka,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+label{display:grid;gap:4px;font-weight:800;font-size:15px}
+input,select,textarea{font:16px/1.4 inherit;font-family:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.help{color:var(--mute);font-size:14px;font-weight:600}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:2px dashed var(--line);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.msg{font-weight:800}
+.ok{color:var(--ok)}.ko{color:var(--ko)}
+ul{margin:6px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Outil : ajouter et vérifier les questions</h1><p>Pour les parents. <a href="../index.html">← Retour aux quiz</a></p></header>
+<main>
+<div class="tabs"><button class="on" data-t="add">Ajouter une question</button><button data-t="check">Vérifier les fichiers</button></div>
+
+<section id="add">
+<div class="card"><h2>1. Où ranger la question ?</h2>
+<div class="grid">
+<label>Niveau<select id="lv"><option value="3e">3e</option><option value="6e">6e</option></select></label>
+<label>Matière<select id="mt"></select></label>
+<label>Trimestre<select id="tr"><option>1</option><option>2</option><option>3</option></select></label>
+<label>Chapitre<input id="ch" list="chl" placeholder="Choisis ou écris un chapitre"><datalist id="chl"></datalist></label>
+</div><p class="help" id="chinfo"></p></div>
+
+<div class="card"><h2>2. La question</h2>
+<div class="grid"><label>Type<select id="ty">
+<option value="qcm">QCM (choix entre plusieurs réponses)</option><option value="saisie">Réponse à écrire</option><option value="ordre">Remettre dans l'ordre</option><option value="associer">Associer deux à deux</option><option value="dictee">Dictée (français)</option></select></label></div>
+<label style="margin-top:12px">Énoncé<textarea id="qq" rows="2" placeholder="Ex. : Combien font 7 × 8 ?"></textarea></label>
+<div id="f_qcm" class="grid" style="margin-top:12px">
+<label>Bonne réponse<input id="b0"></label><label>Mauvaise réponse 1<input id="b1"></label><label>Mauvaise réponse 2<input id="b2"></label><label>Mauvaise réponse 3<input id="b3"></label>
+<label>Texte à écouter en anglais (facultatif)<input id="ec" placeholder="Ex. : Good morning"></label></div>
+<div id="f_saisie" hidden><label style="margin-top:12px">Réponses acceptées (une par ligne)<textarea id="rp" rows="3" placeholder="56"></textarea></label><p class="help">Les nombres sont comparés comme des nombres (12,5 = 12.5). Majuscules et espaces en trop sont ignorés.</p></div>
+<div id="f_ordre" hidden><label style="margin-top:12px">Éléments dans le BON ordre (un par ligne)<textarea id="od" rows="5"></textarea></label></div>
+<div id="f_associer" hidden><label style="margin-top:12px">Paires (une par ligne, séparées par =)<textarea id="pa" rows="5" placeholder="Zeus = Roi des dieux&#10;Poséidon = La mer"></textarea></label></div>
+<div id="f_dictee" hidden><label style="margin-top:12px">Texte de la dictée<textarea id="dt" rows="4"></textarea></label></div>
+<div class="grid" style="margin-top:12px"><label>Explication (affichée après la réponse)<textarea id="ex" rows="3"></textarea></label><label>Méthode / astuce<textarea id="me" rows="3"></textarea></label></div>
+</div>
+
+<div class="card"><h2>3. La ligne à coller</h2>
+<div class="row"><button class="main" id="gen">Fabriquer la ligne</button><button id="cp">Copier</button><span class="msg" id="gm"></span></div>
+<pre id="out">La ligne apparaîtra ici.</pre>
+<p class="help">Ouvre <b>donnees/questions-<span class="lvn">3e</span>.js</b> avec un éditeur de texte, repère la section de la matière (« // ----- Mathématiques ----- »…) et colle la ligne juste en dessous d'une autre question. Enregistre, puis recharge le quiz.</p></div>
+</section>
+
+<section id="check" hidden>
+<div class="card"><h2>Vérification des fichiers de questions</h2><p class="help">L'outil lit les deux fichiers du dossier « donnees » et signale les problèmes. Recharge cette page après chaque modification.</p><div id="rep"></div></div>
+</section>
+</main>
+<script>
+window.__D={};window.__ERR=[];
+addEventListener('error',e=>{if(e.filename&&/questions-(3e|6e)\.js/.test(e.filename))__ERR.push({f:e.filename.match(/questions-(3e|6e)\.js/)[0],l:e.lineno,m:e.message})});
+window.AASC={niveau(d){window.__D[d.id]=d}};
+</script>
+<script src="../donnees/questions-3e.js"></script>
+<script src="../donnees/questions-6e.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D=()=>__D[$('lv').value];
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));$('add').hidden=b.dataset.t!=='add';$('check').hidden=b.dataset.t!=='check';if(b.dataset.t==='check')check()}));
+function fillMat(){const d=D();const s=$('mt');s.innerHTML='';if(!d){s.innerHTML='<option>Fichier illisible</option>';return}for(const [k,m] of Object.entries(d.matieres)){const o=document.createElement('option');o.value=k;o.textContent=m.nom;s.appendChild(o)}document.querySelectorAll('.lvn').forEach(e=>e.textContent=$('lv').value);fillCh()}
+function fillCh(){const d=D();if(!d)return;const m=$('mt').value,t=+$('tr').value;const chs=[...new Set(d.questions.filter(q=>q.matiere===m&&+q.trimestre===t).map(q=>q.chapitre))];$('chl').innerHTML=chs.map(c=>`<option value="${esc(c)}">`).join('');info()}
+function info(){const d=D();if(!d)return;const m=$('mt').value,t=+$('tr').value,c=$('ch').value.trim();if(!c){$('chinfo').textContent='';return}const n=d.questions.filter(q=>q.matiere===m&&+q.trimestre===t&&q.chapitre===c).length;$('chinfo').textContent=n?`Ce chapitre contient déjà ${n} question${n>1?'s':''}.${d.fiches&&d.fiches[m+'|'+c]?' Il a une fiche de cours.':' Il n\'a pas encore de fiche de cours.'}`:'Nouveau chapitre : vérifie l\'orthographe, elle doit être identique pour toutes ses questions.'}
+['lv'].forEach(i=>$(i).addEventListener('change',fillMat));['mt','tr'].forEach(i=>$(i).addEventListener('change',fillCh));$('ch').addEventListener('input',info);
+$('ty').addEventListener('change',()=>{for(const t of ['qcm','saisie','ordre','associer','dictee'])$('f_'+t).hidden=t!==$('ty').value});
+const lines=id=>$(id).value.split('\n').map(s=>s.trim()).filter(Boolean);
+function nextId(m){const d=D(),ids=new Set(d.questions.map(q=>q.id));let n=1;while(ids.has(m+'-p'+n))n++;return m+'-p'+n}
+$('gen').addEventListener('click',()=>{
+ const d=D(),m=$('mt').value,ty=$('ty').value,err=[];
+ const o={id:nextId(m),matiere:m,trimestre:+$('tr').value,chapitre:$('ch').value.trim(),question:$('qq').value.trim()};
+ if(!o.chapitre)err.push('le chapitre');if(!o.question&&ty!=='dictee')err.push("l'énoncé");
+ if(ty==='qcm'){o.bonne=$('b0').value.trim();o.autres=['b1','b2','b3'].map(i=>$(i).value.trim()).filter(Boolean);if(!o.bonne)err.push('la bonne réponse');if(!o.autres.length)err.push('au moins une mauvaise réponse');if($('ec').value.trim())o.ecouter=$('ec').value.trim()}
+ if(ty==='saisie'){o.type='saisie';o.reponses=lines('rp');if(!o.reponses.length)err.push('au moins une réponse acceptée')}
+ if(ty==='ordre'){o.type='ordre';o.ordre=lines('od');if(o.ordre.length<2)err.push('au moins deux éléments')}
+ if(ty==='associer'){o.type='associer';o.paires=lines('pa').map(l=>l.split('=').map(s=>s.trim())).filter(p=>p.length===2&&p[0]&&p[1]);if(o.paires.length<2)err.push('au moins deux paires « gauche = droite »')}
+ if(ty==='dictee'){o.type='dictee';if(!o.question)o.question='Dictée : écoute puis écris le texte.';o.texte=$('dt').value.trim();if(!o.texte)err.push('le texte de la dictée')}
+ o.explication=$('ex').value.trim();o.methode=$('me').value.trim();
+ if(err.length){$('gm').innerHTML='<span class="ko">Il manque : '+err.join(', ')+'.</span>';return}
+ $('out').textContent=' '+JSON.stringify(o)+',';$('gm').innerHTML='<span class="ok">Ligne prête (identifiant '+o.id+').</span>';
+});
+$('cp').addEventListener('click',()=>{const t=$('out').textContent;try{navigator.clipboard.writeText(t).then(()=>$('gm').innerHTML='<span class="ok">Copié !</span>',()=>$('gm').textContent='Sélectionne la ligne et copie-la.')}catch(e){$('gm').textContent='Sélectionne la ligne et copie-la.'}});
+function check(){
+ let h='';
+ for(const lv of ['3e','6e']){
+  const d=__D[lv],e=__ERR.filter(x=>x.f==='questions-'+lv+'.js');
+  h+=`<h3>Fichier questions-${lv}.js</h3>`;
+  if(!d){h+=`<p class="ko">Le fichier ne se charge pas.${e.length?` Erreur ligne ${e[0].l} : ${esc(e[0].m)}.`:''} C'est souvent une virgule manquante, un guillemet non fermé ou un guillemet " à l'intérieur d'un texte (remplace-le par « »).</p>`;continue}
+  const p=[],ids={},chap={};
+  d.questions.forEach((q,i)=>{const w=`Question ${q.id||'n°'+(i+1)}`;
+   if(!q.id)p.push(`${w} : pas d'identifiant.`);else if(ids[q.id])p.push(`${w} : identifiant en double.`);ids[q.id]=1;
+   if(!d.matieres[q.matiere])p.push(`${w} : matière « ${esc(q.matiere)} » inconnue.`);
+   if(![1,2,3].includes(+q.trimestre))p.push(`${w} : trimestre invalide.`);
+   const t=q.type||'qcm';
+   if(t==='qcm'){if(q.bonne==null||!q.autres||!q.autres.length)p.push(`${w} : il faut « bonne » et « autres ».`);else if(q.autres.includes(q.bonne))p.push(`${w} : la bonne réponse est aussi dans les mauvaises.`)}
+   if(t==='saisie'&&!(q.reponses&&q.reponses.length))p.push(`${w} : « reponses » manquant.`);
+   if(t==='ordre'&&!(q.ordre&&q.ordre.length>1))p.push(`${w} : « ordre » doit avoir au moins 2 éléments.`);
+   if(t==='associer'&&!(q.paires&&q.paires.length>1))p.push(`${w} : « paires » doit avoir au moins 2 paires.`);
+   if(t==='dictee'&&!q.texte)p.push(`${w} : « texte » manquant.`);
+   if(q.figure&&!(d.figures||{})[q.figure])p.push(`${w} : la figure « ${esc(q.figure)} » n'existe pas.`);
+   if(t!=='dictee'){const k=q.matiere+'|'+q.trimestre+'|'+q.chapitre;chap[k]=(chap[k]||0)+1}});
+  const few=Object.entries(chap).filter(([,n])=>n<8),nof=Object.keys(chap).filter(k=>{const [m,,c]=k.split('|');return !(d.fiches||{})[m+'|'+c]});
+  h+=`<p class="${p.length?'ko':'ok'}">${d.questions.length} questions, ${Object.keys(chap).length} chapitres. ${p.length?p.length+' problème(s) :':'Aucun problème détecté.'}</p>${p.length?'<ul>'+p.slice(0,50).map(x=>'<li>'+x+'</li>').join('')+'</ul>':''}`;
+  if(few.length)h+=`<p class="help">Chapitres avec moins de 8 questions : ${few.map(([k,n])=>esc(k.split('|')[2])+' ('+n+')').join(', ')}.</p>`;
+  if(nof.length)h+=`<p class="help">Chapitres sans fiche : ${nof.map(k=>esc(k.split('|')[2])).join(', ')}.</p>`;
+ }
+ $('rep').innerHTML=h;
+}
+fillMat();
+}
+</script>
+</body></html>

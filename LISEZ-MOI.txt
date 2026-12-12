@@ -6,6 +6,12 @@ AA SCHOOL CHECK — MODE D'EMPLOI
    ensemble : les pages ont besoin des dossiers app, donnees et images.
 
 2. AJOUTER OU CORRIGER UNE QUESTION
+   Le plus simple : ouvre « outils/ajouter-une-question.html ». Remplis le
+   formulaire, copie la ligne fabriquée et colle-la dans le fichier. L'onglet
+   « Vérifier les fichiers » signale les erreurs après une modification.
+   Pour une question signalée par un enfant, cherche son identifiant
+   (ex. maths-n12) dans le fichier avec Ctrl+F.
+   Sinon, à la main :
    Ouvre « donnees/questions-3e.js » ou « donnees/questions-6e.js » avec un
    éditeur de texte (Bloc-notes, ou mieux VS Code / Notepad++).
    - Le mode d'emploi détaillé est en haut de chaque fichier.
