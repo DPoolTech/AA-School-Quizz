@@ -70,7 +70,7 @@ const strip=(qs,res,cur,exam,extra='')=>`<div class="strip ${T.strip}" style="--
 /* ---------- niveau ---------- */
 function lvl(){
  const xp=get('xp',0),n=Math.floor(xp/1500),r=T.ranks[Math.min(n,T.ranks.length-1)],p=cfg().pseudo;
- document.getElementById('lvl').innerHTML=`${p?`<span class="hello">Salut ${esc(p)} !</span>`:''}${T.lvlText(xp,n,r)}<div class="bar"><i style="width:${(xp%1500)/15}%"></i></div><small style="opacity:.8">${T.lvlSmall(xp)}</small>`;
+ document.getElementById('lvl').innerHTML=`<button type="button" class="hello" data-cfg="1" title="Changer mon pseudo et mes réglages">${p?`Salut ${esc(p)} ! ✎`:'✎ Choisis ton pseudo'}</button>${T.lvlText(xp,n,r)}<div class="bar"><i style="width:${(xp%1500)/15}%"></i></div><small style="opacity:.8">${T.lvlSmall(xp)}</small>`;
 }
 const stats=()=>Object.assign({games:0,correct:0,played:{},revueOk:0,bestStreak:0},get('stats',{}));
 
@@ -458,6 +458,21 @@ function reportPanel(){
  openModal('Signaler un problème',`<p>Copie ce message et envoie-le à tes parents, en ajoutant ce qui te semble faux après « Remarque ».</p>${shareBox('Message',text,'Le numéro d\'identifiant permet de retrouver la question en une seconde.')}`);
 }
 
+/* --- bienvenue (premier lancement) --- */
+function welcome(){
+ openModal('Bienvenue !',`<form id="wf" class="cfg"><p>Avant de commencer, dis-nous comment t'appeler. Tu pourras changer ça plus tard en touchant ton pseudo en haut de la page.</p>
+ <label>Ton prénom ou pseudo<input id="w_ps" maxlength="20" placeholder="Ex. : Anatole" autocomplete="off"></label>
+ <fieldset><legend>Ta couleur préférée</legend><div class="swatches">${['',...T.colors].map(v=>`<label class="sw" style="--s:${v||'transparent'}"><input type="radio" name="wcol" value="${v}" ${v===''?'checked':''}><span>${v?'':'Par défaut'}</span></label>`).join('')}</div></fieldset>
+ <div class="bbtns"><button class="b1" type="submit">C'est parti !</button><button class="b3" type="button" id="wskip">Plus tard</button></div></form>`);
+ const done=()=>{put('welcome',1);closeModal();home()};
+ document.getElementById('wf').addEventListener('submit',e=>{e.preventDefault();
+  const c=cfg();c.pseudo=document.getElementById('w_ps').value.trim();c.color=(document.querySelector('input[name=wcol]:checked')||{}).value||'';
+  put('cfg',c);applyCfg();done()});
+ document.getElementById('wskip').addEventListener('click',done);
+ setTimeout(()=>{const i=document.getElementById('w_ps');if(i)i.focus()},50);
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-cfg]'))settingsPanel()});
+
 /* --- réglages et sauvegarde --- */
 function settingsPanel(){
  const c=cfg();
@@ -568,7 +583,7 @@ rz.addEventListener('click',e=>{
  else if(b.id==='rst')rz.innerHTML='<span>Effacer les records, les erreurs, les badges, les points et le niveau sur cet appareil ?</span><button class="yes" id="rsty">Oui, tout effacer</button><button id="rstn">Annuler</button>';
  else if(b.id==='rstn')rzIdle();
  else if(b.id==='rsty'){const keep=get('cfg',null);try{Object.keys(localStorage).filter(k=>k.startsWith(PRE)).forEach(k=>localStorage.removeItem(k))}catch(err){}
-  if(keep)put('cfg',keep);rz.innerHTML='<span>Progression remise à zéro sur cet appareil.</span>';setTimeout(rzIdle,3000);put('srs',{});home()}
+  if(keep)put('cfg',keep);put('welcome',1);rz.innerHTML='<span>Progression remise à zéro sur cet appareil.</span>';setTimeout(rzIdle,3000);put('srs',{});home()}
 });
 rzIdle();
 
@@ -587,6 +602,7 @@ window.AASC={niveau(data){
  migrate();applyCfg();
  const route=()=>{const h=location.hash.slice(1);tab=TABS().some(t=>t[0]===h)?h:'t1';closeModal();home()};
  addEventListener('hashchange',route);route();
+ if(!cfg().pseudo&&!get('welcome',0))welcome();
  if(document.querySelector('link[rel=manifest]')&&'serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){try{navigator.serviceWorker.register('sw.js').then(reg=>{
   if(reg.waiting&&navigator.serviceWorker.controller)updToast(reg);
   reg.addEventListener('updatefound',()=>{const w=reg.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)updToast(reg)})});

@@ -51,7 +51,7 @@
 .t-prog{--tc:#2b9a48}
 @media(max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.tiles{grid-template-columns:1fr}}
-.hello{display:block;font-weight:800;opacity:.9;margin-bottom:2px}
+.hello{display:block;font:inherit;font-weight:800;opacity:.95;margin:0 auto 4px;color:inherit;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:3px 12px;cursor:pointer}.hello:hover{background:rgba(255,255,255,.24)}
 .qtools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
 .qtools:empty{display:none}
 .tool{background:transparent;border:2px solid var(--line);color:var(--ink);font-weight:800;padding:0 14px;font-size:14px}
@@ -79,7 +79,7 @@ mark.bad{background:color-mix(in srgb,var(--ko) 30%,transparent);color:inherit;b
 .mbox.wide{max-width:900px}
 .cfg{display:grid;gap:14px;margin-bottom:12px}
 .cfg label{display:grid;gap:4px;font-weight:800}
-.cfg input[type=text],.cfg #c_ps{font:16px inherit;font-family:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.cfg input[type=text],.cfg #c_ps,.cfg #w_ps{font:16px inherit;font-family:inherit;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
 .cfg fieldset{border:0;padding:0;margin:0}.cfg legend{font-weight:800;margin-bottom:6px}
 .swatches{display:flex;flex-wrap:wrap;gap:8px}
 .sw{position:relative;display:inline-grid!important;place-items:center;min-width:44px;height:44px;border-radius:12px;background:var(--s);border:2px solid var(--line);cursor:pointer;padding:0 10px}
