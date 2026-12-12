@@ -1,0 +1,47 @@
+AA SCHOOL CHECK — MODE D'EMPLOI
+===============================
+
+1. UTILISER LES QUIZ SUR CET ORDINATEUR
+   Ouvre « index.html » (double-clic). Garde tous les fichiers et dossiers
+   ensemble : les pages ont besoin des dossiers app, donnees et images.
+
+2. AJOUTER OU CORRIGER UNE QUESTION
+   Ouvre « donnees/questions-3e.js » ou « donnees/questions-6e.js » avec un
+   éditeur de texte (Bloc-notes, ou mieux VS Code / Notepad++).
+   - Le mode d'emploi détaillé est en haut de chaque fichier.
+   - Une question = une ligne. Le plus simple : copie une ligne du même
+     type, colle-la juste en dessous et modifie le texte.
+   - Chaque "id" doit être unique. Ne change jamais l'id d'une question
+     existante (les records et les erreurs y sont rattachés).
+   - Garde les guillemets "…", les virgules et les crochets [ ].
+   - Fiches de cours : en bas du fichier, au format
+       "matiere|Chapitre": "Texte de la fiche.\nDeuxième ligne",
+     Le chapitre doit être écrit exactement comme dans les questions.
+   Après une modification, recharge la page. Si une question ne s'affiche
+   pas, c'est souvent une virgule ou un guillemet oublié sur la ligne.
+
+3. METTRE EN LIGNE AVEC GITHUB PAGES (gratuit, une seule adresse)
+   a. Sur github.com, crée un dépôt (par exemple « aa-school-check »).
+   b. « Add file » > « Upload files » : glisse TOUT le contenu de ce
+      dossier (fichiers et sous-dossiers), puis « Commit changes ».
+   c. Settings > Pages > Source : « Deploy from a branch », branche « main »,
+      dossier « / (root) », puis Save.
+   d. Après une ou deux minutes, le site est à l'adresse
+      https://TON-PSEUDO.github.io/aa-school-check/
+   Pour une mise à jour : re-téléverse les fichiers modifiés. Pense à changer
+   le numéro de VERSION en haut de « sw.js » (ex. aasc-v3) pour que les
+   téléphones récupèrent bien la nouvelle version.
+   Attention : un dépôt GitHub Pages gratuit est public. Il ne contient ici
+   que des questions de révision, sans aucune donnée personnelle.
+
+4. INSTALLER COMME UNE APPLI SUR LE TÉLÉPHONE (une fois en ligne)
+   - Android (Chrome) : ouvre l'adresse, menu ⋮ > « Installer l'application »
+     ou « Ajouter à l'écran d'accueil ».
+   - iPhone (Safari) : ouvre l'adresse, bouton Partager > « Sur l'écran
+     d'accueil ».
+   L'appli marche ensuite même sans réseau.
+
+5. PROGRESSION
+   Records, erreurs, badges et défis sont enregistrés dans le navigateur de
+   chaque appareil. Le bouton « Réinitialiser ma progression », en bas de
+   chaque quiz, efface la progression de cet appareil uniquement.

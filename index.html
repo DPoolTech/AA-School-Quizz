@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AA School Check</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2fb0">
+<link rel="apple-touch-icon" href="images/icone-192.png">
+<link rel="icon" href="images/icone-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +33,7 @@ footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
 <img class="hero" src="images/banniere-accueil.webp" alt="AA School Check" width="1800" height="600">
 <main>
 <h1>Choisis ton <span>quiz</span></h1>
-<p class="lead">Révise par trimestre, rejoue tes erreurs et teste-toi en conditions d'examen.</p>
+<p class="lead">Révise par trimestre, relève le défi du jour, collectionne les badges et teste-toi en conditions d'examen.</p>
 <div class="cards">
 <a class="card" href="quizz-6e.html">
  <img src="images/banniere-6e.webp" alt="Quiz 6e" width="1600" height="260">
@@ -46,4 +50,5 @@ footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
 </div>
 </main>
 <footer>La progression est enregistrée dans le navigateur de chaque appareil.</footer>
+<script>if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>

@@ -1,0 +1,15 @@
+{
+ "name": "AA School Check",
+ "short_name": "School Check",
+ "description": "Quiz de révision 6e et 3e",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#06155c",
+ "theme_color": "#0b2fb0",
+ "lang": "fr",
+ "icons": [
+  {"src": "images/icone-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "images/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+ ]
+}
