@@ -31,6 +31,9 @@ h1 span{color:var(--gold)}
 .who .av{width:46px;height:46px;flex:none;border-radius:50%;display:block}.who .av.px{border-radius:4px}
 .who b{font:700 19px Fredoka,sans-serif;display:block;line-height:1.15}.who small{display:block;font-size:14px;opacity:.9}
 .who .flame{color:var(--gold);font-weight:800}
+.offline{max-width:640px;margin:22px auto 0;text-align:center}
+.offline button{background:rgba(255,255,255,.12);color:#fff;border:2px solid rgba(255,255,255,.3);border-radius:14px;font:700 15px Nunito,sans-serif;padding:10px 18px;cursor:pointer}
+.offline p{margin:8px 0 0;font-size:14px}.offline .ok{color:#8ce99a}.offline .ko{color:#ffc9c9}
 footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style></head><body>
@@ -54,6 +57,7 @@ footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
   <span class="go">C'est parti →</span></div>
 </a>
 </div>
+<div class="offline"><button id="offb">Vérifier le mode hors-ligne</button><p id="offm" aria-live="polite"></p></div>
 </main>
 <footer>La progression est enregistrée dans le navigateur de chaque appareil (Réglages et sauvegarde pour la transférer). · <a href="outils/ajouter-une-question.html" style="color:inherit">Espace parents : ajouter ou vérifier des questions</a></footer>
 <script src="app/avatar.js"></script>
@@ -75,6 +79,18 @@ footer{text-align:center;opacity:.7;font-size:14px;padding:0 18px 26px}
  }
  fill('who6','aa6_',true);fill('who3','aasq_',false);
 })();
+</script>
+<script>
+document.getElementById('offb').addEventListener('click',async()=>{
+ const m=document.getElementById('offm'),F=['index.html','quizz-3e.html','quizz-6e.html','app/avatar.js','app/engine.js','app/components.css','donnees/questions-3e.js','donnees/questions-6e.js','images/banniere-accueil.webp','images/banniere-3e.webp','images/banniere-6e.webp'];
+ if(location.protocol==='file:'){m.className='ko';m.textContent='Ouvert depuis un fichier : le mode hors-ligne ne fonctionne qu\'une fois le pack mis en ligne (hébergement https).';return}
+ if(!('serviceWorker' in navigator)||!window.caches){m.className='ko';m.textContent='Ce navigateur ne gère pas le mode hors-ligne.';return}
+ m.className='';m.textContent='Vérification…';
+ try{await navigator.serviceWorker.ready;let ok=0;const miss=[];for(const f of F){const r=await caches.match(new URL(f,location.href).href);if(r)ok++;else miss.push(f)}
+  if(ok===F.length){m.className='ok';m.textContent=`✓ Tout est prêt : les ${F.length} fichiers sont enregistrés sur cet appareil. Les quiz marchent sans connexion.`}
+  else{m.className='ko';m.textContent=`${ok}/${F.length} fichiers enregistrés. Ouvre une fois chaque quiz avec une connexion, puis revérifie. Manquants : ${miss.join(', ')}`}
+ }catch(e){m.className='ko';m.textContent='Vérification impossible : recharge la page puis réessaie.'}
+});
 </script>
 <script>if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
 </body></html>
